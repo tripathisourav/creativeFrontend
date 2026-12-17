@@ -1,0 +1,213 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  /* overflow: hidden; */
+  background-color: #000;
+  color: #fff;
+}
+
+/* .box{
+    height: 200px;
+    width: 200px;
+    background-color: red;
+    margin-bottom: 1rem;
+} */
+
+/* 
+#app{
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.heading{
+    overflow: hidden;
+
+}
+
+h1{
+    font-size: 10rem;
+    line-height: 0.9;
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    color: rgba(255, 255, 255, 0.738);
+}
+
+span{
+    display: inline-block;
+} */
+
+/* 
+.box, .box1, .box2, .box3, .box4{
+    height: 150px;
+    width: 200px;
+    margin-bottom: 1rem;
+}
+
+.box{
+    background-color: red;
+}
+
+.box1{
+    background-color: green;
+}
+
+.box2{
+    background-color: pink;
+}
+
+.box3{
+    background-color: blue;
+}
+
+.box4{
+    background-color: yellow;
+} */
+
+
+
+/* 1. Loader (Sits on the very top) */
+.loader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  background-color: #111;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 99;
+  /* Remove or comment out 'display: none;' if you are actively animating the loader */
+  /* display: none;  */
+}
+
+.loaderCount h1 {
+  font-size: 6vw;
+  font-weight: 500;
+  color: #fff;
+}
+
+/* 2. Background Image (Bottom layer) */
+.background {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  z-index: 1;
+}
+
+.background img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Keeps aspect ratio while filling the screen */
+  filter: brightness(0.6); /* Slightly darkens image so text pops */
+}
+
+/* 3. Overlay Text (Sits on top of the image) */
+.overlayText {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0 2rem;
+}
+
+.heading {
+  overflow: hidden;
+}
+
+.heading h1 {
+  font-size: 5vw;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.5rem;
+  /* color: #fff; */
+}
+
+.subheading {
+  overflow: hidden;
+}
+
+
+.subheading h2 {
+  font-size: 1.5vw;
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+.background img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Remove filter: brightness(0.6); or bump it up to 0.9 / 1 */
+}
+
+
+
+
+
+
+/* button{
+    font-size: 2rem;
+    padding: 1rem;
+    margin: 2rem;
+} */
+
+
+.page{
+    height: 100vh;
+    width: 100vw;
+}
+
+/* .page2{
+    background-color: greenyellow;
+} */
+
+
+.imageDiv{
+    height: 100%;
+    width: 100%;
+    transform-origin: center;
+}
+
+img{
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+}
+
+.content{
+    position: absolute;
+    height: 100%;
+    width: 100%;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 80rem;
+}
+
+.content h1{
+    font-family: sans-serif;
+    font-weight: 400;
+    font-size: 10rem;
+}
+
+.page2{
+    position: relative;
+}
