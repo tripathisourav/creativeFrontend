@@ -1,490 +1,327 @@
-// /* src/components/SpaceTrail.tsx - Cosmic dust & wind trail on pointer movement
-//  *
-//  * Zero-G micro-particles + velocity-stretched wind ribbons that glide in the
-//  * opposite direction of the cursor, plus a radial ember burst on click.
-//  * Self-contained: plain 2D canvas, hard-capped at 160 particles, RAF paused
-//  * when the tab is hidden, all listeners removed on unmount.
-//  * Disabled entirely on touch (pointer: coarse) or prefers-reduced-motion.
-//  */
-// import { useEffect, useRef } from 'react'
-
-// /* ---------- Tuning constants ---------- */
-// const MAX_PARTICLES = 160 // hard cap - oldest are shifted out
-// const DAMPING = 0.96 // velocity damping per 60fps frame
-// const TURBULENCE = 16 // gentle curl drift acceleration (px/s^2)
-// const MAX_LIFE = 1.3 // slowest fade (s); fastest is MIN_LIFE
-// const MIN_LIFE = 0.6
-
-// interface Particle {
-//   x: number
-//   y: number
-//   vx: number // px / s
-//   vy: number
-//   r: number // radius px (0.8 - 2.1)
-//   life: number // elapsed s
-//   maxLife: number
-//   vermilion: boolean // ~25% electric embers, rest warm-white stardust
-//   streak: number // 0..1 wind-ribbon strength from spawn velocity
-//   seed: number // turbulence phase
-// }
-
-// /* Theme-aware palette read live from <html data-theme> */
-// function palette() {
-//   const light = document.documentElement.getAttribute('data-theme') === 'light'
-//   return light
-//     ? { r: 124, g: 147, b: 160 } // slate #7C93A0 specks on light surfaces
-//     : { r: 234, g: 229, b: 225 } // warm-white #EAE5E1 stardust on dark
-// }
-
-// export function SpaceTrail() {
-//   const canvasRef = useRef<HTMLCanvasElement>(null)
-
-//   // Touch devices and reduced-motion users get no trail at all (canvas not mounted)
-//   const enabled =
-//     typeof window !== 'undefined' &&
-//     !window.matchMedia('(pointer: coarse)').matches &&
-//     !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-//   useEffect(() => {
-//     if (!enabled) return
-//     const canvas = canvasRef.current
-//     if (!canvas) return
-//     const ctx = canvas.getContext('2d')
-//     if (!ctx) return
-
-//     const particles: Particle[] = []
-//     let rafId = 0
-//     let lastTime = performance.now()
-//     let lastX = -1
-//     let lastY = -1
-
-//     /* ---------- Canvas sizing (capped DPR) ---------- */
-//     const dpr = Math.min(window.devicePixelRatio, 2)
-//     const resize = () => {
-//       canvas.width = Math.floor(window.innerWidth * dpr)
-//       canvas.height = Math.floor(window.innerHeight * dpr)
-//       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-//     }
-//     resize()
-
-//     const capParticles = () => {
-//       while (particles.length > MAX_PARTICLES) particles.shift()
-//     }
-
-//     /* ---------- Spawning ---------- */
-//     // 2-4 micro-dust per pointermove; wind blows OPPOSITE the cursor motion,
-//     // faster movement => stronger streak opposite the drag direction
-//     const spawnDust = (x: number, y: number, dx: number, dy: number, dist: number) => {
-//       const count = 2 + (dist > 18 ? 1 : 0) + (dist > 55 ? 1 : 0)
-//       const inv = dist > 0.001 ? 1 / dist : 0
-//       const nx = dx * inv
-//       const ny = dy * inv
-//       const wind = Math.min(dist, 60) * 3.2 // px/s, capped so it stays delicate
-//       const streak = Math.min(dist / 42, 1)
-
-//       for (let i = 0; i < count; i++) {
-//         particles.push({
-//           x: x + (Math.random() - 0.5) * 6,
-//           y: y + (Math.random() - 0.5) * 6,
-//           vx: -nx * wind + (Math.random() - 0.5) * 26,
-//           vy: -ny * wind + (Math.random() - 0.5) * 26,
-//           r: 0.8 + Math.random() * 1.3,
-//           life: 0,
-//           maxLife: MIN_LIFE + Math.random() * (MAX_LIFE - MIN_LIFE),
-//           vermilion: Math.random() < 0.25,
-//           streak,
-//           seed: Math.random() * 100,
-//         })
-//       }
-//       capParticles()
-//     }
-
-//     // Click burst: subtle radial ring of 10-14 tiny ember sparks
-//     const spawnBurst = (x: number, y: number) => {
-//       const n = 10 + Math.floor(Math.random() * 5)
-//       for (let i = 0; i < n; i++) {
-//         const a = (i / n) * Math.PI * 2 + Math.random() * 0.5
-//         const sp = 55 + Math.random() * 95
-//         particles.push({
-//           x,
-//           y,
-//           vx: Math.cos(a) * sp,
-//           vy: Math.sin(a) * sp,
-//           r: 0.9 + Math.random() * 1.2,
-//           life: 0,
-//           maxLife: 0.7 + Math.random() * 0.5,
-//           vermilion: Math.random() < 0.7,
-//           streak: 0.55,
-//           seed: Math.random() * 100,
-//         })
-//       }
-//       capParticles()
-//     }
-
-//     /* ---------- Events ---------- */
-//     const onMove = (e: PointerEvent) => {
-//       const x = e.clientX
-//       const y = e.clientY
-//       const dx = lastX < 0 ? 0 : x - lastX
-//       const dy = lastY < 0 ? 0 : y - lastY
-//       lastX = x
-//       lastY = y
-//       const dist = Math.hypot(dx, dy)
-//       if (dist < 0.5 && lastX >= 0) return
-//       spawnDust(x, y, dx, dy, dist)
-//     }
-//     const onDown = (e: PointerEvent) => spawnBurst(e.clientX, e.clientY)
-
-//     /* ---------- Simulation + render ---------- */
-//     const step = (dt: number, time: number) => {
-//       for (let i = particles.length - 1; i >= 0; i--) {
-//         const p = particles[i]
-//         p.life += dt
-//         if (p.life >= p.maxLife) {
-//           particles.splice(i, 1)
-//           continue
-//         }
-//         // Tiny curl/sine turbulence - zero-G drift
-//         p.vx += Math.sin(time * 1.6 + p.seed) * TURBULENCE * dt
-//         p.vy += Math.cos(time * 1.3 + p.seed * 1.7) * TURBULENCE * dt
-//         // Gentle velocity damping (frame-rate independent)
-//         const damp = Math.pow(DAMPING, dt * 60)
-//         p.vx *= damp
-//         p.vy *= damp
-//         p.x += p.vx * dt
-//         p.y += p.vy * dt
-//       }
-//     }
-
-//     const draw = () => {
-//       ctx.clearRect(0, 0, window.innerWidth, window.innerHeight)
-//       const { r: cr, g: cg, b: cb } = palette()
-
-//       for (const p of particles) {
-//         const t = p.life / p.maxLife
-//         // Quick fade-in, long graceful fade-out
-//         const fadeIn = Math.min(1, p.life * 9)
-//         const alpha = fadeIn * (1 - t) * (1 - t * 0.35)
-//         if (alpha <= 0.004) continue
-
-//         // Faint wind ribbon: velocity-stretched trailing line behind the particle
-//         if (p.streak > 0.3) {
-//           const trailX = p.x - p.vx * 0.09 * p.streak
-//           const trailY = p.y - p.vy * 0.09 * p.streak
-//           const ribbon = (0.06 + 0.16 * p.streak) * alpha // 0.06 - 0.22 range
-//           ctx.strokeStyle = `rgba(255, 68, 0, ${ribbon.toFixed(3)})`
-//           ctx.lineWidth = Math.max(0.5, p.r * 0.7)
-//           ctx.lineCap = 'round'
-//           ctx.beginPath()
-//           ctx.moveTo(p.x, p.y)
-//           ctx.lineTo(trailX, trailY)
-//           ctx.stroke()
-//         }
-
-//         if (p.vermilion) {
-//           // Electric ember with a subtle radial glow
-//           const glowR = p.r * 3.6
-//           const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, glowR)
-//           grad.addColorStop(0, `rgba(255, 68, 0, ${(alpha * 0.32).toFixed(3)})`)
-//           grad.addColorStop(1, 'rgba(255, 68, 0, 0)')
-//           ctx.fillStyle = grad
-//           ctx.beginPath()
-//           ctx.arc(p.x, p.y, glowR, 0, Math.PI * 2)
-//           ctx.fill()
-//           ctx.fillStyle = `rgba(255, 68, 0, ${alpha.toFixed(3)})`
-//         } else {
-//           // Crisp warm-white / slate stardust pinpoint
-//           ctx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${(alpha * 0.92).toFixed(3)})`
-//         }
-//         ctx.beginPath()
-//         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2)
-//         ctx.fill()
-//       }
-//     }
-
-//     const loop = (now: number) => {
-//       rafId = requestAnimationFrame(loop)
-//       let dt = (now - lastTime) / 1000
-//       lastTime = now
-//       if (dt > 0.05) dt = 0.05 // clamp after tab switches
-//       step(dt, now / 1000)
-//       draw()
-//     }
-
-//     /* Pause RAF entirely while the tab is hidden */
-//     const onVisibility = () => {
-//       if (document.hidden) {
-//         if (rafId) cancelAnimationFrame(rafId)
-//         rafId = 0
-//       } else if (!rafId) {
-//         lastTime = performance.now()
-//         rafId = requestAnimationFrame(loop)
-//       }
-//     }
-
-//     window.addEventListener('resize', resize)
-//     window.addEventListener('pointermove', onMove, { passive: true })
-//     window.addEventListener('pointerdown', onDown, { passive: true })
-//     document.addEventListener('visibilitychange', onVisibility)
-//     rafId = requestAnimationFrame(loop)
-
-//     return () => {
-//       cancelAnimationFrame(rafId)
-//       window.removeEventListener('resize', resize)
-//       window.removeEventListener('pointermove', onMove)
-//       window.removeEventListener('pointerdown', onDown)
-//       document.removeEventListener('visibilitychange', onVisibility)
-//     }
-//   }, [enabled])
-
-//   if (!enabled) return null
-
-//   return (
-//     <canvas
-//       ref={canvasRef}
-//       className="fixed inset-0 z-[45] pointer-events-none"
-//       aria-hidden="true"
-//     />
-//   )
-// }
-
-
-/* src/components/SpaceTrail.tsx - Orion Nebula stardust & cosmic wind trail */
-import { useEffect, useRef } from 'react'
-
-const MAX_PARTICLES = 160
-const DAMPING = 0.96
-const TURBULENCE = 16
-const MAX_LIFE = 1.35
-const MIN_LIFE = 0.6
+import { useEffect, useRef } from 'react';
 
 interface Particle {
-  x: number
-  y: number
-  vx: number
-  vy: number
-  r: number
-  life: number
-  maxLife: number
-  tint: 'white' | 'rose' | 'cyan'
-  streak: number
-  seed: number
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  alpha: number;
+  decay: number;
+  hue: string;
+  twinklePhase: number;
+  isStar: boolean;
 }
 
-function getBaseRgb() {
-  const light = document.documentElement.getAttribute('data-theme') === 'light'
-  return light
-    ? { r: 43, g: 123, b: 185 } // crisp blue on light mode
-    : { r: 235, g: 242, b: 247 } // starlight white #EBF2F7 on dark
+interface Shockwave {
+  x: number;
+  y: number;
+  radius: number;
+  maxRadius: number;
+  alpha: number;
+  color: string;
 }
+
+interface TrailPoint {
+  x: number;
+  y: number;
+  age: number;
+}
+
+const PALETTE = [
+  '0, 212, 170',   // Electric Cyan
+  '255, 0, 110',   // Hot Magenta
+  '123, 47, 190',  // Deep Violet
+  '255, 215, 0',   // Gold Rim
+  '245, 247, 255', // Pure Starlight
+];
+
+const MAX_PARTICLES = 180;
+const MAX_TRAIL_POINTS = 30;
 
 export function SpaceTrail() {
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-
-  const enabled =
-    typeof window !== 'undefined' &&
-    !window.matchMedia('(pointer: coarse)').matches &&
-    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
-    if (!enabled) return
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
+    if (prefersReduced || isCoarsePointer) return;
 
-    const particles: Particle[] = []
-    let rafId = 0
-    let lastTime = performance.now()
-    let lastX = -1
-    let lastY = -1
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
-    const dpr = Math.min(window.devicePixelRatio, 2)
-    const resize = () => {
-      canvas.width = Math.floor(window.innerWidth * dpr)
-      canvas.height = Math.floor(window.innerHeight * dpr)
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    }
-    resize()
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
 
-    const capParticles = () => {
-      while (particles.length > MAX_PARTICLES) particles.shift()
-    }
+    const particles: Particle[] = [];
+    const shockwaves: Shockwave[] = [];
+    const trail: TrailPoint[] = [];
 
-    const pickTint = (): Particle['tint'] => {
-      const r = Math.random()
-      if (r < 0.28) return 'cyan'
-      if (r < 0.50) return 'rose'
-      return 'white'
-    }
+    let lastX = -999;
+    let lastY = -999;
+    let rafId = 0;
+    let isRunning = true;
+    let frameCount = 0;
 
-    const spawnDust = (x: number, y: number, dx: number, dy: number, dist: number) => {
-      const count = 2 + (dist > 18 ? 1 : 0) + (dist > 55 ? 1 : 0)
-      const inv = dist > 0.001 ? 1 / dist : 0
-      const nx = dx * inv
-      const ny = dy * inv
-      const wind = Math.min(dist, 60) * 3.1
-      const streak = Math.min(dist / 42, 1)
+    const handleResize = () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    };
 
+    const spawnBurst = (x: number, y: number, count: number, speedScale: number) => {
       for (let i = 0; i < count; i++) {
-        particles.push({
-          x: x + (Math.random() - 0.5) * 6,
-          y: y + (Math.random() - 0.5) * 6,
-          vx: -nx * wind + (Math.random() - 0.5) * 24,
-          vy: -ny * wind + (Math.random() - 0.5) * 24,
-          r: 0.75 + Math.random() * 1.35,
-          life: 0,
-          maxLife: MIN_LIFE + Math.random() * (MAX_LIFE - MIN_LIFE),
-          tint: pickTint(),
-          streak,
-          seed: Math.random() * 100,
-        })
-      }
-      capParticles()
-    }
-
-    const spawnBurst = (x: number, y: number) => {
-      const n = 10 + Math.floor(Math.random() * 5)
-      for (let i = 0; i < n; i++) {
-        const a = (i / n) * Math.PI * 2 + Math.random() * 0.5
-        const sp = 55 + Math.random() * 95
+        if (particles.length >= MAX_PARTICLES) {
+          particles.shift();
+        }
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const speed = (0.7 + Math.random() * 2.8) * speedScale;
+        const isStar = Math.random() > 0.72;
         particles.push({
           x,
           y,
-          vx: Math.cos(a) * sp,
-          vy: Math.sin(a) * sp,
-          r: 0.9 + Math.random() * 1.25,
-          life: 0,
-          maxLife: 0.75 + Math.random() * 0.5,
-          tint: i % 2 === 0 ? 'cyan' : 'rose',
-          streak: 0.6,
-          seed: Math.random() * 100,
-        })
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: isStar ? 1.8 + Math.random() * 2.2 : 0.9 + Math.random() * 1.9,
+          alpha: 0.78 + Math.random() * 0.22,
+          decay: 0.012 + Math.random() * 0.016,
+          hue: PALETTE[Math.floor(Math.random() * PALETTE.length)],
+          twinklePhase: Math.random() * Math.PI * 2,
+          isStar,
+        });
       }
-      capParticles()
-    }
+    };
 
-    const onMove = (e: PointerEvent) => {
-      const x = e.clientX
-      const y = e.clientY
-      const dx = lastX < 0 ? 0 : x - lastX
-      const dy = lastY < 0 ? 0 : y - lastY
-      lastX = x
-      lastY = y
-      const dist = Math.hypot(dx, dy)
-      if (dist < 0.5) return
-      spawnDust(x, y, dx, dy, dist)
-    }
+    const handleMouseMove = (e: MouseEvent) => {
+      const x = e.clientX;
+      const y = e.clientY;
 
-    const onDown = (e: PointerEvent) => spawnBurst(e.clientX, e.clientY)
+      if (lastX > -500) {
+        const dx = x - lastX;
+        const dy = y - lastY;
+        const speed = Math.hypot(dx, dy);
 
-    const step = (dt: number, time: number) => {
+        trail.push({ x, y, age: 0 });
+        if (trail.length > MAX_TRAIL_POINTS) {
+          trail.shift();
+        }
+
+        const emitCount = Math.min(3, Math.max(1, Math.floor(speed / 15)));
+        for (let i = 0; i < emitCount; i++) {
+          if (particles.length >= MAX_PARTICLES) {
+            particles.shift();
+          }
+          const isStar = Math.random() > 0.78;
+          particles.push({
+            x: x + (Math.random() - 0.5) * 8,
+            y: y + (Math.random() - 0.5) * 8,
+            vx: (Math.random() - 0.5) * 0.9 - dx * 0.02,
+            vy: (Math.random() - 0.5) * 0.9 - dy * 0.02,
+            size: isStar ? 1.6 + Math.random() * 1.8 : 0.8 + Math.random() * 1.5,
+            alpha: Math.min(0.95, 0.42 + speed * 0.012),
+            decay: 0.016 + Math.random() * 0.018,
+            hue: PALETTE[Math.floor(Math.random() * PALETTE.length)],
+            twinklePhase: Math.random() * Math.PI * 2,
+            isStar,
+          });
+        }
+      }
+
+      lastX = x;
+      lastY = y;
+    };
+
+    const handleClick = (e: MouseEvent) => {
+      const x = e.clientX;
+      const y = e.clientY;
+      spawnBurst(x, y, 24, 1.4);
+      shockwaves.push({
+        x,
+        y,
+        radius: 6,
+        maxRadius: 108,
+        alpha: 0.72,
+        color: Math.random() > 0.5 ? '0, 212, 170' : '255, 0, 110',
+      });
+    };
+
+    const handleVisibility = () => {
+      isRunning = !document.hidden;
+      if (isRunning && !rafId) {
+        rafId = requestAnimationFrame(render);
+      }
+    };
+
+    const drawStar = (x: number, y: number, r: number, rgb: string, a: number) => {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.strokeStyle = `rgba(${rgb}, ${a})`;
+      ctx.lineWidth = 1.05;
+      ctx.beginPath();
+      ctx.moveTo(-r * 2.2, 0);
+      ctx.lineTo(r * 2.2, 0);
+      ctx.moveTo(0, -r * 2.2);
+      ctx.lineTo(0, r * 2.2);
+      ctx.stroke();
+
+      ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, a * 1.25)})`;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.58, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    };
+
+    const drawGlowingRibbon = () => {
+      if (trail.length < 3) return;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      for (let i = 1; i < trail.length - 1; i++) {
+        const p0 = trail[i - 1];
+        const p1 = trail[i];
+        const p2 = trail[i + 1];
+
+        const mid1X = (p0.x + p1.x) * 0.5;
+        const mid1Y = (p0.y + p1.y) * 0.5;
+        const mid2X = (p1.x + p2.x) * 0.5;
+        const mid2Y = (p1.y + p2.y) * 0.5;
+
+        const life = Math.max(0, 1 - p1.age / MAX_TRAIL_POINTS);
+        if (life <= 0) continue;
+        const taper = Math.pow(life, 1.35);
+
+        const grad = ctx.createLinearGradient(mid1X, mid1Y, mid2X, mid2Y);
+        grad.addColorStop(0, `rgba(0, 212, 170, ${taper * 0.24})`);
+        grad.addColorStop(0.5, `rgba(123, 47, 190, ${taper * 0.28})`);
+        grad.addColorStop(1, `rgba(255, 0, 110, ${taper * 0.34})`);
+
+        // Pass 1: Wide soft outer glow aura
+        ctx.strokeStyle = `rgba(123, 47, 190, ${taper * 0.14})`;
+        ctx.lineWidth = Math.max(1.5, taper * 22);
+        ctx.beginPath();
+        ctx.moveTo(mid1X, mid1Y);
+        ctx.quadraticCurveTo(p1.x, p1.y, mid2X, mid2Y);
+        ctx.stroke();
+
+        // Pass 2: Rich cyan -> violet -> magenta plasma beam
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = Math.max(1.2, taper * 9.5);
+        ctx.beginPath();
+        ctx.moveTo(mid1X, mid1Y);
+        ctx.quadraticCurveTo(p1.x, p1.y, mid2X, mid2Y);
+        ctx.stroke();
+
+        // Pass 3: White-hot starlight core for razor glow
+        ctx.strokeStyle = `rgba(245, 250, 255, ${taper * 0.55})`;
+        ctx.lineWidth = Math.max(0.6, taper * 2.8);
+        ctx.beginPath();
+        ctx.moveTo(mid1X, mid1Y);
+        ctx.quadraticCurveTo(p1.x, p1.y, mid2X, mid2Y);
+        ctx.stroke();
+      }
+    };
+
+    const render = () => {
+      if (!isRunning) {
+        rafId = 0;
+        return;
+      }
+
+      frameCount++;
+      ctx.clearRect(0, 0, width, height);
+      ctx.globalCompositeOperation = 'lighter';
+
+      // 1. Multi-layer glowing plasma ribbon
+      drawGlowingRibbon();
+
+      for (let i = trail.length - 1; i >= 0; i--) {
+        trail[i].age += 1.05;
+        if (trail[i].age >= MAX_TRAIL_POINTS) {
+          trail.splice(i, 1);
+        }
+      }
+
+      // 2. Supernova shockwave rings
+      for (let i = shockwaves.length - 1; i >= 0; i--) {
+        const sw = shockwaves[i];
+        sw.radius += (sw.maxRadius - sw.radius) * 0.085 + 0.8;
+        sw.alpha *= 0.92;
+
+        // Outer soft ring
+        ctx.strokeStyle = `rgba(${sw.color}, ${sw.alpha * 0.35})`;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Crisp inner ring
+        ctx.strokeStyle = `rgba(${sw.color}, ${sw.alpha})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        if (sw.alpha < 0.02 || sw.radius >= sw.maxRadius) {
+          shockwaves.splice(i, 1);
+        }
+      }
+
+      // 3. Cosmic dust & diffraction star sparks
       for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i]
-        p.life += dt
-        if (p.life >= p.maxLife) {
-          particles.splice(i, 1)
-          continue
-        }
-        p.vx += Math.sin(time * 1.5 + p.seed) * TURBULENCE * dt
-        p.vy += Math.cos(time * 1.25 + p.seed * 1.7) * TURBULENCE * dt
-        const damp = Math.pow(DAMPING, dt * 60)
-        p.vx *= damp
-        p.vy *= damp
-        p.x += p.vx * dt
-        p.y += p.vy * dt
-      }
-    }
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.965;
+        p.vy *= 0.965;
+        p.alpha -= p.decay;
 
-    const draw = () => {
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight)
-      const base = getBaseRgb()
-
-      for (const p of particles) {
-        const t = p.life / p.maxLife
-        const fadeIn = Math.min(1, p.life * 9)
-        const alpha = fadeIn * (1 - t) * (1 - t * 0.35)
-        if (alpha <= 0.004) continue
-
-        const rgb =
-          p.tint === 'rose'
-            ? '232, 76, 111'
-            : p.tint === 'cyan'
-              ? '100, 181, 246'
-              : `${base.r}, ${base.g}, ${base.b}`
-
-        if (p.streak > 0.28) {
-          const trailX = p.x - p.vx * 0.095 * p.streak
-          const trailY = p.y - p.vy * 0.095 * p.streak
-          const ribbon = (0.06 + 0.16 * p.streak) * alpha
-          ctx.strokeStyle = `rgba(${rgb}, ${ribbon.toFixed(3)})`
-          ctx.lineWidth = Math.max(0.5, p.r * 0.65)
-          ctx.lineCap = 'round'
-          ctx.beginPath()
-          ctx.moveTo(p.x, p.y)
-          ctx.lineTo(trailX, trailY)
-          ctx.stroke()
+        if (p.alpha <= 0.01) {
+          particles.splice(i, 1);
+          continue;
         }
 
-        if (p.tint !== 'white') {
-          const glowR = p.r * 3.8
-          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, glowR)
-          grad.addColorStop(0, `rgba(${rgb}, ${(alpha * 0.34).toFixed(3)})`)
-          grad.addColorStop(1, `rgba(${rgb}, 0)`)
-          ctx.fillStyle = grad
-          ctx.beginPath()
-          ctx.arc(p.x, p.y, glowR, 0, Math.PI * 2)
-          ctx.fill()
+        const twinkle = 0.72 + Math.sin(frameCount * 0.16 + p.twinklePhase) * 0.28;
+        const finalAlpha = Math.max(0, p.alpha * twinkle);
+
+        if (p.isStar) {
+          drawStar(p.x, p.y, p.size, p.hue, finalAlpha);
+        } else {
+          ctx.fillStyle = `rgba(${p.hue}, ${finalAlpha})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
         }
-
-        ctx.fillStyle = `rgba(${rgb}, ${(alpha * 0.92).toFixed(3)})`
-        ctx.beginPath()
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2)
-        ctx.fill()
       }
-    }
 
-    const loop = (now: number) => {
-      rafId = requestAnimationFrame(loop)
-      let dt = (now - lastTime) / 1000
-      lastTime = now
-      if (dt > 0.05) dt = 0.05
-      step(dt, now / 1000)
-      draw()
-    }
+      ctx.globalCompositeOperation = 'source-over';
+      rafId = requestAnimationFrame(render);
+    };
 
-    const onVisibility = () => {
-      if (document.hidden) {
-        if (rafId) cancelAnimationFrame(rafId)
-        rafId = 0
-      } else if (!rafId) {
-        lastTime = performance.now()
-        rafId = requestAnimationFrame(loop)
-      }
-    }
+    window.addEventListener('resize', handleResize, { passive: true });
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    window.addEventListener('mousedown', handleClick, { passive: true });
+    document.addEventListener('visibilitychange', handleVisibility);
 
-    window.addEventListener('resize', resize)
-    window.addEventListener('pointermove', onMove, { passive: true })
-    window.addEventListener('pointerdown', onDown, { passive: true })
-    document.addEventListener('visibilitychange', onVisibility)
-    rafId = requestAnimationFrame(loop)
+    rafId = requestAnimationFrame(render);
 
     return () => {
-      cancelAnimationFrame(rafId)
-      window.removeEventListener('resize', resize)
-      window.removeEventListener('pointermove', onMove)
-      window.removeEventListener('pointerdown', onDown)
-      document.removeEventListener('visibilitychange', onVisibility)
-    }
-  }, [enabled])
-
-  if (!enabled) return null
+      isRunning = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mousedown', handleClick);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, []);
 
   return (
     <canvas
       ref={canvasRef}
-      className="fixed inset-0 z-[45] pointer-events-none"
       aria-hidden="true"
+      className="pointer-events-none fixed inset-0 z-50 h-full w-full"
     />
-  )
+  );
 }
+
+export default SpaceTrail;

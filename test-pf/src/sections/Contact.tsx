@@ -1,8 +1,8 @@
-/* src/sections/Contact.tsx - Oversized CTA, live IST clock, copy-email feedback, social pills */
+/* src/sections/Contact.tsx - Celestial Cathedral finale CTA, live IST clock & copy feedback */
 import { useEffect, useState } from 'react'
 import type { SVGProps } from 'react'
+import { TiltGlowCard } from '@components/TiltGlowCard'
 
-/* Brand marks inline: lucide-react v1 removed brand icons (Github/Linkedin/Twitter) */
 function GithubIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
@@ -31,7 +31,6 @@ export function Contact({ data }: { data: any }) {
   const [now, setNow] = useState(() => new Date())
   const [copied, setCopied] = useState(false)
 
-  // Live local clock (IST)
   useEffect(() => {
     const id = setInterval(() => setNow(new Date()), 1000)
     return () => clearInterval(id)
@@ -51,7 +50,6 @@ export function Contact({ data }: { data: any }) {
     try {
       await navigator.clipboard.writeText(email)
     } catch {
-      // Clipboard API unavailable (insecure context) - fallback select-free path
       const ta = document.createElement('textarea')
       ta.value = email
       document.body.appendChild(ta)
@@ -72,110 +70,148 @@ export function Contact({ data }: { data: any }) {
   return (
     <section
       id="contact"
-      className="relative py-24 md:py-32 overflow-hidden bg-[var(--surface-1)] border-t border-[var(--hairline)]"
+      className="relative py-24 md:py-32 overflow-hidden bg-[#020308] border-t border-white/10"
     >
-      {/* Ambient vermilion glow */}
+      {/* Ambient nebula glow spheres */}
       <div
-        className="pointer-events-none absolute -top-32 right-0 w-[480px] h-[480px] rounded-full opacity-10 blur-3xl"
-        style={{ background: 'radial-gradient(circle, #FF4400 0%, transparent 70%)' }}
+        className="pointer-events-none absolute -top-28 right-0 w-[520px] h-[520px] rounded-full opacity-25 blur-[130px]"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(255,0,110,0.5) 0%, rgba(123,47,190,0.3) 50%, transparent 75%)',
+        }}
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute bottom-0 left-0 w-[440px] h-[440px] rounded-full opacity-20 blur-[130px]"
+        style={{
+          background: 'radial-gradient(circle, rgba(0,212,170,0.45) 0%, transparent 72%)',
+        }}
         aria-hidden="true"
       />
 
-      <div className="relative max-w-7xl mx-auto px-6 md:px-12">
-        <p className="text-[11px] uppercase tracking-[0.25em] text-[#FF4400] mb-8">
+      <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-12">
+        <p
+          className="text-[11px] uppercase tracking-[0.28em] text-[#00D4AA] mb-8"
+          style={{ fontFamily: 'var(--font-mono)' }}
+        >
           Contact
         </p>
 
-        {/* Oversized CTA */}
+        {/* Oversized animated CTA */}
         <h2
           data-reveal
-          className="display-font font-bold tracking-tight leading-[1.02] text-[var(--ink-dark)] mb-14 max-w-5xl"
+          className="display-font font-bold tracking-tight leading-[1.02] text-white mb-14 max-w-5xl"
           style={{ fontSize: 'clamp(2.4rem, 6vw, 6rem)' }}
         >
           Let's build something{' '}
-          <span className="text-[#FF4400]">unforgettable.</span>
+          <span className="text-cathedral-animated">unforgettable.</span>
         </h2>
 
         <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-8">
           {/* Email + socials */}
-          <div className="rounded-2xl border border-[var(--hairline)] bg-[var(--surface-2)] p-8 md:p-10">
-            <p className="text-[11px] uppercase tracking-[0.2em] text-[var(--muted-dark)] mb-3">
-              Email
-            </p>
-            <div className="flex flex-wrap items-center gap-4 mb-10">
-              <a
-                href={`mailto:${email}`}
-                className="display-font text-lg md:text-2xl font-bold tracking-tight text-[var(--ink-dark)] hover:text-[#FF4400] transition-colors duration-300 break-all"
+          <TiltGlowCard maxTilt={4} glowColor="rgba(0, 212, 170, 0.24)">
+            <div className="p-8 md:p-10 h-full">
+              <p
+                className="text-[11px] uppercase tracking-[0.22em] text-white/50 mb-3"
+                style={{ fontFamily: 'var(--font-mono)' }}
               >
-                {email}
-              </a>
-              <button
-                onClick={handleCopyEmail}
-                className={`rounded-full px-5 py-2 text-xs font-medium tracking-widest uppercase border transition-all duration-300 ${
-                  copied
-                    ? 'bg-[#22C55E] border-[#22C55E] text-black'
-                    : 'border-[var(--hairline)] text-[var(--ink-dark)] hover:border-[#FF4400]/60 hover:text-[#FF4400]'
-                }`}
-                aria-live="polite"
-              >
-                {copied ? 'Copied!' : 'Copy Email'}
-              </button>
-            </div>
-
-            <p className="text-[11px] uppercase tracking-[0.2em] text-[var(--muted-dark)] mb-4">
-              Elsewhere
-            </p>
-            <div className="flex flex-wrap gap-3">
-              {socials.map(({ label, href, Icon }) => (
+                Email
+              </p>
+              <div className="flex flex-wrap items-center gap-4 mb-10">
                 <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2.5 rounded-full border border-[var(--hairline)] px-5 py-2.5 text-xs uppercase tracking-[0.15em] text-[var(--ink-dark)]/80 hover:border-[#FF4400]/60 hover:text-[#FF4400] transition-colors duration-300"
+                  href={`mailto:${email}`}
+                  className="display-font text-lg md:text-2xl font-bold tracking-tight text-white hover:text-[#00D4AA] transition-colors duration-300 break-all"
                 >
-                  <Icon width={15} height={15} />
-                  {label}
+                  {email}
                 </a>
-              ))}
-            </div>
-          </div>
-
-          {/* Availability & live clock card (replaces the old map placeholder) */}
-          <div className="rounded-2xl border border-[var(--hairline)] bg-[var(--surface-2)] p-8 md:p-10 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center gap-2.5 mb-6">
-                <span className="w-2 h-2 rounded-full bg-[#22C55E] animate-pulse" />
-                <span className="text-[11px] uppercase tracking-[0.2em] text-[#22C55E]">
-                  Available for work
-                </span>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className={`rounded-full px-5 py-2 text-[11px] font-medium tracking-[0.2em] uppercase border transition-all duration-300 cursor-pointer ${
+                    copied
+                      ? 'bg-[#00D4AA] border-[#00D4AA] text-[#020308] shadow-[0_0_24px_rgba(0,212,170,0.5)]'
+                      : 'border-white/15 bg-white/[0.04] text-white hover:border-[#00D4AA]/60 hover:text-[#00D4AA]'
+                  }`}
+                  style={{ fontFamily: 'var(--font-mono)' }}
+                  aria-live="polite"
+                >
+                  {copied ? 'Copied!' : 'Copy Email'}
+                </button>
               </div>
 
-              <p className="text-[11px] uppercase tracking-[0.2em] text-[var(--muted-dark)] mb-2">
-                Local time · {data?.location || 'India'} (IST)
-              </p>
               <p
-                className="display-font text-4xl md:text-5xl font-bold tracking-tight text-[var(--ink-dark)] tabular-nums mb-8"
-                aria-label={`Local time in India: ${localTime}`}
+                className="text-[11px] uppercase tracking-[0.22em] text-white/50 mb-4"
+                style={{ fontFamily: 'var(--font-mono)' }}
               >
-                {localTime}
+                Elsewhere
               </p>
+              <div className="flex flex-wrap gap-3">
+                {socials.map(({ label, href, Icon }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2.5 rounded-full border border-white/12 bg-white/[0.03] px-5 py-2.5 text-xs uppercase tracking-[0.16em] text-white/80 hover:border-[#FF006E]/60 hover:text-white hover:shadow-[0_0_22px_rgba(255,0,110,0.2)] transition-all duration-300"
+                  >
+                    <Icon width={15} height={15} />
+                    {label}
+                  </a>
+                ))}
+              </div>
             </div>
+          </TiltGlowCard>
 
-            <div className="pt-6 border-t border-[var(--hairline)]">
-              <p className="body-font text-sm leading-relaxed text-[var(--ink-dark)]/60">
-                Remote-friendly across timezones. Typical response within 24 hours.
-              </p>
+          {/* Availability & live IST clock */}
+          <TiltGlowCard maxTilt={4} glowColor="rgba(255, 0, 110, 0.22)">
+            <div className="p-8 md:p-10 h-full flex flex-col justify-between">
+              <div>
+                <div className="flex items-center gap-2.5 mb-6">
+                  <span className="w-2 h-2 rounded-full bg-[#00D4AA] shadow-[0_0_12px_#00D4AA] animate-pulse" />
+                  <span
+                    className="text-[11px] uppercase tracking-[0.22em] text-[#00D4AA]"
+                    style={{ fontFamily: 'var(--font-mono)' }}
+                  >
+                    Available for work
+                  </span>
+                </div>
+
+                <p
+                  className="text-[11px] uppercase tracking-[0.22em] text-white/50 mb-2"
+                  style={{ fontFamily: 'var(--font-mono)' }}
+                >
+                  Local time · {data?.location || 'India'} (IST)
+                </p>
+                <p
+                  className="display-font text-4xl md:text-5xl font-bold tracking-tight text-white tabular-nums mb-8"
+                  style={{ textShadow: '0 0 28px rgba(0, 212, 170, 0.25)' }}
+                  aria-label={`Local time in India: ${localTime}`}
+                >
+                  {localTime}
+                </p>
+              </div>
+
+              <div className="pt-6 border-t border-white/10">
+                <p className="body-font text-sm leading-relaxed text-white/60">
+                  Remote-friendly across timezones. Typical response within 24 hours.
+                </p>
+              </div>
             </div>
-          </div>
+          </TiltGlowCard>
         </div>
 
         {/* Footer line */}
-        <footer className="mt-20 pt-8 border-t border-[var(--hairline)] flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-[var(--muted-dark)]">
+        <footer className="mt-20 pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4">
+          <p
+            className="text-[11px] uppercase tracking-[0.22em] text-white/45"
+            style={{ fontFamily: 'var(--font-mono)' }}
+          >
             © {new Date().getFullYear()} {data?.fullName || 'Sourav Tripathi'}
           </p>
-          <p className="text-[11px] uppercase tracking-[0.2em] text-[var(--muted-dark)]">
+          <p
+            className="text-[11px] uppercase tracking-[0.22em] text-white/45"
+            style={{ fontFamily: 'var(--font-mono)' }}
+          >
             Designed &amp; built with React, Three.js, GSAP and Tailwind
           </p>
         </footer>
