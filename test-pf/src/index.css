@@ -1,45 +1,49 @@
-/* src/index.css - Design System for Awwwards-Level Personal Portfolio */
+/* src/index.css - Orion Nebula (M42) Design System */
 
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 @import "tailwindcss";
 
 /* ============ COLOR TOKENS ============ */
 
-/* Dark Mode (Hero / Portal / Contact - Reference 3 DNA) */
+/* Dark Mode — Deep Space / Orion Nebula */
+:root,
 :root[data-theme='dark'] {
-  --bg-dark: #0A0A0A;          /* deep obsidian, never flat pure black */
-  --surface-dark: #141414;
-  --ink-dark: #EAE5E1;         /* warm editorial off-white */
-  --muted-dark: #8C8681;
-  --accent: #FF4400;           /* electric vermilion/orange dot */
-  --status-green: #22C55E;     /* pulsing availability dot */
-  --hairline: rgba(234, 229, 225, 0.15); /* theme-aware hairline border */
-  --surface-1: #0F0F10;        /* alternating section surface */
-  --surface-2: #141414;        /* deeper alternating section surface */
+  --bg-dark: #04070D;
+  --surface-1: #080E18;
+  --surface-2: #0D1524;
+  --surface-dark: #0D1524;
+  --ink-dark: #EBF2F7;
+  --muted-dark: #8AA0B5;
+  --accent: #E84C6F;
+  --accent-cool: #64B5F6;
+  --core-glow: #EAF6FF;
+  --dust-warm: #C48F65;
+  --status-green: #5EEAD4;
+  --hairline: rgba(173, 210, 238, 0.14);
 }
 
-/* Light Mode (Selected Projects / Archive / Craft - References 1 & 2 DNA) */
+/* Light Mode — Astronomical Daylight Paper */
 :root[data-theme='light'] {
-  --bg-light: #F1F2EE;         /* warm architectural paper */
-  --surface-light: #E6E7E1;
-  --ink-light: #161616;
-  --muted-light: #5E5F5A;
-  --wireframe-slate: #7C93A0;  /* subtle technical blue-grey */
-  --hairline: rgba(22, 22, 22, 0.15);
-  --surface-1: #EAEBE5;
-  --surface-2: #E2E3DC;
-
-  /* Aliases so EVERY section referencing the core tokens flips cleanly
-     between dark obsidian and light paper when the theme toggles */
-  --bg-dark: #F1F2EE;
-  --ink-dark: #161616;
-  --muted-dark: #5E5F5A;
+  --bg-dark: #EDF3F7;
+  --bg-light: #EDF3F7;
+  --surface-1: #E4ECF2;
+  --surface-2: #DAE4EC;
+  --surface-light: #DAE4EC;
+  --surface-dark: #DAE4EC;
+  --ink-dark: #0D1524;
+  --ink-light: #0D1524;
+  --muted-dark: #4E6073;
+  --muted-light: #4E6073;
+  --wireframe-slate: #2B7BB9;
+  --accent: #C23558;
+  --accent-cool: #2B7BB9;
+  --core-glow: #FFFFFF;
+  --dust-warm: #8C623F;
+  --status-green: #0F9F8F;
+  --hairline: rgba(13, 21, 36, 0.14);
 }
 
-/* ============ BASE POLARITY (html / body) ============ */
-/* CRITICAL: backgrounds must live on html AND body, scoped to the
-   data-theme attribute on <html>, or the page renders flat white. */
-
+/* ============ BASE POLARITY ============ */
 html,
 body {
   overflow-x: hidden;
@@ -48,38 +52,37 @@ body {
 
 html[data-theme='dark'],
 html[data-theme='dark'] body {
-  background-color: #0A0A0A;
-  color: #EAE5E1;
+  background-color: #04070D;
+  color: #EBF2F7;
 }
 
 html[data-theme='light'],
 html[data-theme='light'] body {
-  background-color: #F1F2EE;
-  color: #161616;
+  background-color: #EDF3F7;
+  color: #0D1524;
 }
 
 body {
   transition: background-color 0.5s ease, color 0.5s ease;
 }
 
-/* ============ TEXTURE / FILM GRAIN ============ */
+/* Subtle cosmic ambient tint */
 html[data-theme='dark'] {
   background-image:
-    radial-gradient(at 50% 0%, rgba(255, 255, 255, 0.03) 0%, transparent 50%),
-    radial-gradient(at 50% 100%, rgba(0, 0, 0, 0.02) 0%, transparent 50%);
+    radial-gradient(at 15% 10%, rgba(100, 181, 246, 0.06) 0%, transparent 45%),
+    radial-gradient(at 85% 80%, rgba(232, 76, 111, 0.05) 0%, transparent 45%);
   background-attachment: fixed;
   background-size: cover;
 }
 
 html[data-theme='light'] {
   background-image:
-    radial-gradient(at 50% 0%, rgba(255, 255, 255, 0.6) 0%, transparent 50%),
-    radial-gradient(at 50% 100%, rgba(0, 0, 0, 0.02) 0%, transparent 50%);
+    radial-gradient(at 20% 0%, rgba(100, 181, 246, 0.12) 0%, transparent 50%),
+    radial-gradient(at 80% 100%, rgba(232, 76, 111, 0.07) 0%, transparent 50%);
   background-attachment: fixed;
   background-size: cover;
 }
 
-/* Reduced motion fallback */
 @media (prefers-reduced-motion: reduce) {
   html {
     background-attachment: scroll;
@@ -87,53 +90,30 @@ html[data-theme='light'] {
 }
 
 /* ============ TYPOGRAPHY ============ */
-
-/* Display font - sharp neo-grotesque */
 .display-font {
   font-family: 'Space Grotesk', sans-serif;
 }
 
-/* Body sans */
 .body-font {
   font-family: 'Inter', sans-serif;
 }
 
-/* Technical monospace */
 .monospace-font {
   font-family: 'JetBrains Mono', monospace;
 }
 
-/* CRITICAL FIX: Prevent mid-word broken typography */
 .display-word {
   word-break: keep-all;
   overflow-wrap: normal;
   white-space: nowrap;
 }
 
-/* Fluid sizing with clamp() */
-.heading-large {
-  font-size: clamp(5rem, 12vw, 10rem);
-  line-height: 1.1;
+.hero-text-scrim {
+  text-shadow: 0 2px 24px rgba(4, 7, 13, 0.85), 0 0 48px rgba(4, 7, 13, 0.55);
 }
 
-.heading-medium {
-  font-size: clamp(3rem, 8vw, 5rem);
-  line-height: 1.2;
-}
-
-.heading-small {
-  font-size: clamp(1.5rem, 4vw, 2.5rem);
-  line-height: 1.3;
-}
-
-/* ============ SCRIM FOR TEXT OVER RENDERS ============ */
-.text-with-scrim {
-  background: linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0) 0%,
-    rgba(0, 0, 0, 0.4) 50%,
-    rgba(0, 0, 0, 0.6) 100%
-  );
+html[data-theme='light'] .hero-text-scrim {
+  text-shadow: 0 1px 18px rgba(237, 243, 247, 0.85);
 }
 
 /* ============ CUSTOM SCROLLBAR ============ */
@@ -147,45 +127,35 @@ html[data-theme='light'] {
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: var(--muted-dark, #8C8681);
+  background-color: rgba(138, 160, 181, 0.45);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: var(--accent, #FF4400);
+  background-color: var(--accent, #E84C6F);
 }
 
-/* ============ LIGHT MODE SCROLLBAR ============ */
-[data-theme='light'] ::-webkit-scrollbar-thumb {
-  background-color: var(--muted-light);
-}
-
-[data-theme='light'] ::-webkit-scrollbar-thumb:hover {
-  background-color: var(--wireframe-slate);
-}
-
-/* ============ CUSTOM CURSOR (will be overridden by JS) ============ */
+/* ============ CUSTOM CURSOR ============ */
 .magnetic-cursor {
-  width: 20px;
-  height: 20px;
-  background: var(--accent, #FF4400);
+  width: 18px;
+  height: 18px;
+  background: var(--accent, #E84C6F);
   border-radius: 50%;
   position: fixed;
   pointer-events: none;
   z-index: 9999;
-  mix-blend-mode: difference;
+  mix-blend-mode: screen;
   transition: width 0.2s ease, height 0.2s ease;
 }
 
-/* Expanded state */
 .magnetic-cursor.expanded {
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
 }
 
 /* ============ STATEMENT WORD REVEAL ============ */
 .statement-words .reveal-word {
-  opacity: 0.12;
+  opacity: 0.14;
   transition: opacity 0.6s ease;
 }
 
@@ -213,6 +183,13 @@ html[data-theme='light'] {
   animation-play-state: paused;
 }
 
+/* ============ FOCUS STATES ============ */
+*:focus-visible {
+  outline: 2px solid var(--accent, #E84C6F);
+  outline-offset: 2px;
+}
+
+/* ============ REDUCED MOTION ============ */
 @media (prefers-reduced-motion: reduce) {
   .marquee-track {
     animation: none;
@@ -222,16 +199,7 @@ html[data-theme='light'] {
     opacity: 1;
     transition: none;
   }
-}
 
-/* ============ FOCUS STATES ============ */
-*:focus-visible {
-  outline: 2px solid var(--accent, #FF4400);
-  outline-offset: 2px;
-}
-
-/* ============ REDUCED MOTION ============ */
-@media (prefers-reduced-motion: reduce) {
   * {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
@@ -239,7 +207,7 @@ html[data-theme='light'] {
   }
 }
 
-/* ============ PRINT STYLE OVERRIDES ============ */
+/* ============ PRINT ============ */
 @media print {
   * {
     -webkit-print-color-adjust: exact !important;
