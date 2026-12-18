@@ -1,0 +1,3024 @@
+===== package.json =====
+{
+  "name": "test-pf",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.31",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "autoprefixer": "^10.7.1",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4"
+  }
+}
+
+===== index.html =====
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sourav Tripathi - Creative Frontend Developer</title>
+    <link rel="stylesheet" href="/src/index.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body data-theme="dark">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+===== vite.config.ts =====
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import path from 'path'
+
+export default defineConfig({
+  plugins: [react()],
+  base: './',
+  resolve: {
+    extensions: ['.ts', '.tsx', '.js', '.jsx', '.json'],
+    alias: {
+      '@': path.resolve(__dirname, './src'),
+      '@hooks': path.resolve(__dirname, './src/hooks'),
+      '@components': path.resolve(__dirname, './src/components'),
+      '@sections': path.resolve(__dirname, './src/sections'),
+      '@three': path.resolve(__dirname, './src/three'),
+      '@data': path.resolve(__dirname, './src/data'),
+    },
+  },
+  build: {
+    outDir: 'dist',
+    sourcemap: true,
+  },
+})
+===== tsconfig.json =====
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "useDefineForClassFields": true,
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "types": ["vite/client"],
+    "paths": {
+      "@": ["./src"],
+      "@hooks/*": ["./src/hooks/*"],
+      "@components/*": ["./src/components/*"],
+      "@sections/*": ["./src/sections/*"],
+      "@three/*": ["./src/three/*"],
+      "@data/*": ["./src/data/*"]
+    }
+  },
+  "include": ["src"],
+  "references": [{ "path": "./tsconfig.node.json" }]
+}
+===== postcss.config.js =====
+export default {
+  plugins: {
+    '@tailwindcss/postcss': {},
+  },
+}
+
+===== src/App.tsx =====
+/* src/App.tsx - Main application component */
+import { useEffect } from 'react'
+import { useTheme } from '@hooks/useTheme'
+import { useLenisGsap } from '@hooks/useLenisGsap'
+import { usePortfolioAnimations } from '@hooks/usePortfolioAnimations'
+import { Navbar } from './components/Navbar'
+import { Hero } from './components/Hero'
+import { Statement } from './sections/Statement'
+import { SelectedProjects } from './sections/SelectedProjects'
+import { Skills } from './sections/Skills'
+import { Experience } from './sections/Experience'
+import { About } from './sections/About'
+import { Contact } from './sections/Contact'
+import { portfolioData } from './data/portfolio'
+import { ErrorBoundary } from './components/ErrorBoundary'
+import { SpaceTrail } from './components/SpaceTrail'
+
+function App() {
+  const { theme, setTheme } = useTheme()
+
+  // Single Lenis + GSAP ScrollTrigger ticker sync
+  useLenisGsap()
+
+  // Site-wide GSAP choreography (progress bar, hero entrance, reveals, counters)
+  usePortfolioAnimations()
+
+  useEffect(() => {
+    // Restore the saved theme only - dark obsidian is always the default,
+    // the system prefers-color-scheme never flips it on its own
+    const savedTheme = localStorage.getItem('theme')
+    if (savedTheme) {
+      setTheme(savedTheme as 'light' | 'dark')
+    }
+  }, [setTheme])
+
+  return (
+    <ErrorBoundary>
+      <div className="min-h-screen bg-[var(--bg-dark)] text-[var(--ink-dark)] transition-colors duration-500">
+        {/* Razor-thin scroll progress hairline */}
+        <div
+          data-progress-bar
+          className="fixed top-0 left-0 right-0 h-[2px] bg-[#FF4400] z-[60] origin-left pointer-events-none"
+          style={{ transform: 'scaleX(0)' }}
+          aria-hidden="true"
+        />
+
+        {/* Cosmic dust & wind trail following the pointer (site-wide, self-contained) */}
+        <SpaceTrail />
+
+        <Navbar theme={theme} setTheme={setTheme} />
+
+        <main>
+          <Hero data={portfolioData} />
+          <Statement data={portfolioData} />
+          <SelectedProjects data={portfolioData} />
+          <Skills data={portfolioData} />
+          <Experience data={portfolioData} />
+          <About data={portfolioData} />
+          <Contact data={portfolioData} />
+        </main>
+      </div>
+    </ErrorBoundary>
+  )
+}
+
+export default App
+===== src/components/ErrorBoundary.tsx =====
+/* src/components/ErrorBoundary.tsx - Graceful WebGL fallback */
+import { Component } from 'react'
+import type { ErrorInfo, ReactNode } from 'react'
+
+interface Props {
+  children: ReactNode
+  fallback?: ReactNode
+}
+
+interface State {
+  hasError: boolean
+}
+
+export class ErrorBoundary extends Component<Props, State> {
+  constructor(props: Props) {
+    super(props)
+    this.state = { hasError: false }
+  }
+
+  static getDerivedStateFromError(): State {
+    return { hasError: true }
+  }
+
+  componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
+    console.error('ErrorBoundary caught:', error, errorInfo)
+  }
+
+  handleReset = (): void => {
+    this.setState({ hasError: false })
+  }
+
+  render(): ReactNode {
+    if (this.state.hasError) {
+      const { fallback } = this.props
+      return fallback ?? (
+        <div className="min-h-screen flex items-center justify-center">
+          <div className="text-center text-[var(--muted-dark)]">
+            <h3 className="text-2xl font-bold text-[var(--accent)]">Something went wrong</h3>
+            <p className="mt-4 text-lg">
+              An error occurred while rendering the WebGL content.
+            </p>
+            <button
+              onClick={this.handleReset}
+              className="mt-6 rounded px-6 py-2 transition-colors duration-300
+                data-[theme=dark]:bg-[var(--accent)] data-[theme=dark]:text-white
+                data-[theme=light]:bg-[var(--wireframe-slate)] data-[theme=light]:text-[var(--ink-light)]"
+            >
+              Try Again
+            </button>
+          </div>
+        </div>
+      )
+    }
+    return this.props.children
+  }
+}
+===== src/components/Hero.tsx =====
+/* src/components/Hero.tsx - Museum-grade hero: ferrofluid portal + editorial restraint */
+import { HeroCanvas } from '@three/HeroCanvas'
+
+export function Hero({ data }: { data: any }) {
+  const fullName: string = data?.fullName || 'Sourav Tripathi'
+  const [firstName = '', ...rest] = fullName.split(' ')
+  const lastName = rest.join(' ')
+
+  return (
+    <section
+      id="home"
+      className="relative min-h-[100svh] w-full overflow-hidden flex flex-col justify-between"
+    >
+      {/* 3D ferrofluid canvas - full bleed behind everything, never captures pointer */}
+      <div data-hero-canvas className="absolute inset-0 z-0 pointer-events-none">
+        <HeroCanvas />
+      </div>
+
+      {/* Three-column editorial grid */}
+      <div
+        data-hero-content
+        className="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] items-center gap-8 px-6 md:px-12 py-16"
+      >
+        {/* Left: stacked display name */}
+        <div data-hero className="order-2 lg:order-1 text-center lg:text-left">
+          <h1
+            className="display-font font-bold tracking-tight leading-[0.95] text-[var(--ink-dark)]"
+            style={{ fontSize: 'clamp(2.5rem, 5vw, 5.5rem)' }}
+          >
+            <span className="block">{firstName}</span>
+            <span className="block">{lastName}</span>
+          </h1>
+          <p className="mt-5 text-[11px] uppercase tracking-[0.2em] text-[var(--muted-dark)]">
+            Based in India
+          </p>
+        </div>
+
+        {/* Center: vermilion aperture framing the ferrofluid core */}
+        <div data-hero className="order-1 lg:order-2 flex items-center justify-center">
+          <div className="w-[340px] h-[340px] md:w-[440px] md:h-[440px] rounded-full border border-[#FF4400]/25 pointer-events-none" />
+        </div>
+
+        {/* Right: stacked role */}
+        <div data-hero className="order-3 text-center lg:text-right">
+          <div
+            className="display-font font-bold tracking-tight leading-[0.98] text-[var(--ink-dark)]"
+            style={{ fontSize: 'clamp(2.2rem, 4.5vw, 4.8rem)' }}
+          >
+            <span className="block whitespace-nowrap">Creative</span>
+            <span className="block whitespace-nowrap">Frontend</span>
+            <span className="block whitespace-nowrap text-[#FF4400]">Developer</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom row: three horizontal scroll cues - never stacked */}
+      <div
+        data-hero
+        className="relative z-10 pb-6 px-6 md:px-12 flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-[var(--muted-dark)]"
+      >
+        <span className="opacity-25">Scroll Down</span>
+        <span className="opacity-90 flex items-center gap-2">
+          Scroll Down
+          <span className="inline-block w-px h-5 bg-[var(--muted-dark)] animate-bounce" aria-hidden="true" />
+        </span>
+        <span className="opacity-25">Scroll Down</span>
+      </div>
+    </section>
+  )
+}
+===== src/components/Navbar.tsx =====
+/* src/components/Navbar.tsx - Fixed editorial navbar (Ref 1 restraint + Ref 3 obsidian) */
+import { useState } from 'react'
+import { Moon, Sun } from 'lucide-react'
+
+const NAV_LINKS = [
+  { label: 'Home', href: '#home' },
+  { label: 'Statement', href: '#statement' },
+  { label: 'Work', href: '#work' },
+  { label: 'Skills', href: '#skills' },
+  { label: 'Experience', href: '#experience' },
+  { label: 'About', href: '#about' },
+  { label: 'Contact', href: '#contact' },
+]
+
+export function Navbar({
+  theme,
+  setTheme,
+}: {
+  theme: 'light' | 'dark'
+  setTheme: (theme: 'light' | 'dark') => void
+}) {
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  return (
+    <>
+      <nav className="fixed top-0 left-0 right-0 z-50 h-16 md:h-20 px-6 md:px-10 flex items-center justify-between bg-transparent backdrop-blur-sm">
+        {/* Left: Monogram + vermilion dot (single, never duplicated) */}
+        <a
+          href="#home"
+          className="display-font text-lg md:text-xl font-bold tracking-[0.25em] uppercase text-[var(--ink-dark)]"
+        >
+          ST<span className="text-[#FF4400]">.</span>
+        </a>
+
+        {/* Center: Availability pill */}
+        <div className="hidden md:flex items-center rounded-full border border-[var(--hairline)] px-4 py-1.5 text-[11px] tracking-[0.2em] uppercase text-[var(--ink-dark)]/80">
+          <span className="w-2 h-2 rounded-full bg-[#22C55E] animate-pulse mr-2.5" />
+          Available for work
+        </div>
+
+        {/* Right: Theme polarity toggle + MENU pill */}
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+            className="w-9 h-9 rounded-full border border-[var(--hairline)] flex items-center justify-center text-[var(--ink-dark)]/70 hover:text-[#FF4400] hover:border-[#FF4400]/50 transition-colors duration-300"
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          >
+            {theme === 'dark' ? <Sun size={15} strokeWidth={1.75} /> : <Moon size={15} strokeWidth={1.75} />}
+          </button>
+
+          <button
+            onClick={() => setMenuOpen(!menuOpen)}
+            className="rounded-full px-5 py-2 text-xs font-medium tracking-widest uppercase border border-[var(--hairline)] text-[var(--ink-dark)] hover:border-[#FF4400]/60 hover:text-[#FF4400] transition-colors duration-300"
+            aria-expanded={menuOpen}
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+          >
+            Menu
+          </button>
+        </div>
+      </nav>
+
+      {/* Fullscreen menu overlay */}
+      {menuOpen && (
+        <div
+          className="fixed inset-0 z-40 flex flex-col items-center justify-center"
+          style={{ backgroundColor: theme === 'dark' ? '#0A0A0A' : '#F1F2EE' }}
+          id="menu-overlay"
+        >
+          <ul className="flex flex-col items-center gap-6 text-3xl md:text-4xl display-font font-bold tracking-tight">
+            {NAV_LINKS.map((link) => (
+              <li key={link.href}>
+                <a
+                  href={link.href}
+                  className="text-[var(--ink-dark)] hover:text-[#FF4400] transition-colors duration-300"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <button
+            onClick={() => setMenuOpen(false)}
+            className="mt-12 rounded-full px-6 py-3 text-xs font-medium tracking-widest uppercase border border-[var(--hairline)] text-[var(--ink-dark)] hover:border-[#FF4400]/60 hover:text-[#FF4400] transition-colors duration-300"
+            aria-label="Close menu"
+          >
+            Done
+          </button>
+        </div>
+      )}
+    </>
+  )
+}
+===== src/components/Preloader.tsx =====
+/* src/components/Preloader.tsx - Fast counter 0->100 with clip-path shutter */
+import { useEffect, useRef, useState } from 'react'
+
+export function Preloader() {
+  const ref = useRef<HTMLDivElement>(null)
+  const [progress, setProgress] = useState(0)
+  const [shouldUnmount, setShouldUnmount] = useState(false)
+
+  // Count 0 -> 100
+  useEffect(() => {
+    const duration = 1500 // 1.5s
+    const startTime = performance.now()
+
+    const animate = (now: number) => {
+      const elapsed = now - startTime
+      const p = Math.min(1, elapsed / duration)
+      setProgress(Math.round(p * 100))
+
+      if (p < 1) {
+        requestAnimationFrame(animate)
+      } else {
+        // Trigger shutter animation
+        setTimeout(() => {
+          if (ref.current) {
+            ref.current.style.clipPath = 'inset(0 0 100% 0)'
+            ref.current.style.transition = 'clip-path 0.8s cubic-bezier(0.22, 1, 0.36, 1)'
+          }
+          setTimeout(() => setShouldUnmount(true), 800)
+        }, 100)
+      }
+    }
+
+    requestAnimationFrame(animate)
+  }, [])
+
+  if (shouldUnmount) return null
+
+  return (
+    <div
+      ref={ref}
+      className="fixed inset-0 z-50 bg-[var(--bg-dark)] flex items-center justify-center overflow-hidden"
+      style={{ clipPath: 'inset(0 0 0 0)' }}
+    >
+      <div className="text-center">
+        <div className="display-font text-6xl md:text-8xl font-bold tracking-tight mb-4"
+          style={{ color: 'var(--ink-dark)' }}
+        >
+          {progress}%
+        </div>
+        <p className="text-[var(--muted-dark)] text-lg max-w-md mx-auto">
+          Loading portfolio...
+        </p>
+      </div>
+    </div>
+  )
+}
+===== src/components/ProjectDrawer.tsx =====
+/* src/components/ProjectDrawer.tsx - Sleek case-study modal with Esc support */
+import { useEffect } from 'react'
+import { X } from 'lucide-react'
+import type { Project } from '@data/portfolio'
+
+export function ProjectDrawer({
+  project,
+  onClose,
+}: {
+  project: Project | null
+  onClose: () => void
+}) {
+  // Esc to close + scroll lock while open
+  useEffect(() => {
+    if (!project) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+    }
+  }, [project, onClose])
+
+  if (!project) return null
+
+  return (
+    <div
+      className="fixed inset-0 z-[100] flex items-end md:items-center justify-center"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${project.title} case study`}
+    >
+      {/* Backdrop */}
+      <div
+        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+        onClick={onClose}
+        aria-hidden="true"
+      />
+
+      {/* Panel */}
+      <div className="relative w-full md:max-w-3xl max-h-[88vh] overflow-y-auto rounded-t-3xl md:rounded-3xl border border-[var(--hairline)] bg-[var(--surface-2)] p-6 md:p-10">
+        {/* Close */}
+        <button
+          onClick={onClose}
+          className="absolute top-5 right-5 w-10 h-10 rounded-full border border-[var(--hairline)] flex items-center justify-center text-[var(--ink-dark)]/70 hover:text-[#FF4400] hover:border-[#FF4400]/60 transition-colors duration-300"
+          aria-label="Close case study"
+        >
+          <X size={16} strokeWidth={1.75} />
+        </button>
+
+        {/* Mesh banner strip */}
+        <div
+          className="h-28 md:h-36 rounded-2xl mb-8 overflow-hidden relative"
+          style={{ background: `${project.mesh}, var(--surface-1)` }}
+        >
+          <div
+            className="absolute inset-0 opacity-[0.08]"
+            style={{
+              backgroundImage:
+                'linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px)',
+              backgroundSize: '32px 32px',
+            }}
+          />
+          <span className="absolute bottom-4 left-5 display-font text-5xl md:text-6xl font-bold text-[var(--ink-dark)]/15">
+            {project.index}
+          </span>
+        </div>
+
+        {/* Header */}
+        <div className="flex flex-wrap items-center gap-3 mb-4">
+          <span
+            className="rounded-full border px-3 py-1 text-[10px] uppercase tracking-[0.2em]"
+            style={{ borderColor: `${project.accent}66`, color: project.accent }}
+          >
+            {project.category}
+          </span>
+          <span className="rounded-full border border-[var(--hairline)] px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-[var(--muted-dark)]">
+            {project.year}
+          </span>
+          <span className="text-[10px] uppercase tracking-[0.2em] text-[var(--muted-dark)]">
+            {project.role}
+          </span>
+        </div>
+
+        <h3 className="display-font text-2xl md:text-4xl font-bold tracking-tight text-[var(--ink-dark)] mb-4">
+          {project.title}
+        </h3>
+
+        <p className="body-font text-base md:text-lg leading-relaxed text-[var(--ink-dark)]/75 mb-8">
+          {project.summary}
+        </p>
+
+        {/* Impact metric */}
+        <div className="flex items-baseline gap-3 rounded-2xl border border-[var(--hairline)] bg-[var(--surface-1)] px-6 py-4 mb-8">
+          <span
+            className="display-font text-3xl md:text-4xl font-bold"
+            style={{ color: project.accent }}
+          >
+            {project.metric}
+          </span>
+          <span className="text-[11px] uppercase tracking-[0.2em] text-[var(--muted-dark)]">
+            {project.metricLabel}
+          </span>
+        </div>
+
+        {/* Architecture highlights */}
+        <h4 className="text-[11px] uppercase tracking-[0.25em] text-[#FF4400] mb-4">
+          Architecture Highlights
+        </h4>
+        <ul className="space-y-3 mb-8">
+          {project.highlights.map((point) => (
+            <li key={point} className="flex items-start gap-3 text-sm md:text-base text-[var(--ink-dark)]/80">
+              <span
+                className="w-1.5 h-1.5 rounded-full mt-2 flex-shrink-0"
+                style={{ backgroundColor: project.accent }}
+              />
+              <span className="body-font leading-relaxed">{point}</span>
+            </li>
+          ))}
+        </ul>
+
+        {/* Tech stack badges */}
+        <h4 className="text-[11px] uppercase tracking-[0.25em] text-[#FF4400] mb-4">
+          Tech Stack
+        </h4>
+        <div className="flex flex-wrap gap-2">
+          {project.stack.map((tech) => (
+            <span
+              key={tech}
+              className="rounded-full border border-[var(--hairline)] px-3 py-1.5 text-xs text-[var(--ink-dark)]/80 hover:border-[#FF4400]/60 hover:text-[#FF4400] transition-colors duration-300"
+            >
+              {tech}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+===== src/components/SpaceTrail.tsx =====
+/* src/components/SpaceTrail.tsx - Cosmic dust & wind trail on pointer movement
+ *
+ * Zero-G micro-particles + velocity-stretched wind ribbons that glide in the
+ * opposite direction of the cursor, plus a radial ember burst on click.
+ * Self-contained: plain 2D canvas, hard-capped at 160 particles, RAF paused
+ * when the tab is hidden, all listeners removed on unmount.
+ * Disabled entirely on touch (pointer: coarse) or prefers-reduced-motion.
+ */
+import { useEffect, useRef } from 'react'
+
+/* ---------- Tuning constants ---------- */
+const MAX_PARTICLES = 160 // hard cap - oldest are shifted out
+const DAMPING = 0.96 // velocity damping per 60fps frame
+const TURBULENCE = 16 // gentle curl drift acceleration (px/s^2)
+const MAX_LIFE = 1.3 // slowest fade (s); fastest is MIN_LIFE
+const MIN_LIFE = 0.6
+
+interface Particle {
+  x: number
+  y: number
+  vx: number // px / s
+  vy: number
+  r: number // radius px (0.8 - 2.1)
+  life: number // elapsed s
+  maxLife: number
+  vermilion: boolean // ~25% electric embers, rest warm-white stardust
+  streak: number // 0..1 wind-ribbon strength from spawn velocity
+  seed: number // turbulence phase
+}
+
+/* Theme-aware palette read live from <html data-theme> */
+function palette() {
+  const light = document.documentElement.getAttribute('data-theme') === 'light'
+  return light
+    ? { r: 124, g: 147, b: 160 } // slate #7C93A0 specks on light surfaces
+    : { r: 234, g: 229, b: 225 } // warm-white #EAE5E1 stardust on dark
+}
+
+export function SpaceTrail() {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+
+  // Touch devices and reduced-motion users get no trail at all (canvas not mounted)
+  const enabled =
+    typeof window !== 'undefined' &&
+    !window.matchMedia('(pointer: coarse)').matches &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  useEffect(() => {
+    if (!enabled) return
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return
+
+    const particles: Particle[] = []
+    let rafId = 0
+    let lastTime = performance.now()
+    let lastX = -1
+    let lastY = -1
+
+    /* ---------- Canvas sizing (capped DPR) ---------- */
+    const dpr = Math.min(window.devicePixelRatio, 2)
+    const resize = () => {
+      canvas.width = Math.floor(window.innerWidth * dpr)
+      canvas.height = Math.floor(window.innerHeight * dpr)
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    }
+    resize()
+
+    const capParticles = () => {
+      while (particles.length > MAX_PARTICLES) particles.shift()
+    }
+
+    /* ---------- Spawning ---------- */
+    // 2-4 micro-dust per pointermove; wind blows OPPOSITE the cursor motion,
+    // faster movement => stronger streak opposite the drag direction
+    const spawnDust = (x: number, y: number, dx: number, dy: number, dist: number) => {
+      const count = 2 + (dist > 18 ? 1 : 0) + (dist > 55 ? 1 : 0)
+      const inv = dist > 0.001 ? 1 / dist : 0
+      const nx = dx * inv
+      const ny = dy * inv
+      const wind = Math.min(dist, 60) * 3.2 // px/s, capped so it stays delicate
+      const streak = Math.min(dist / 42, 1)
+
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: x + (Math.random() - 0.5) * 6,
+          y: y + (Math.random() - 0.5) * 6,
+          vx: -nx * wind + (Math.random() - 0.5) * 26,
+          vy: -ny * wind + (Math.random() - 0.5) * 26,
+          r: 0.8 + Math.random() * 1.3,
+          life: 0,
+          maxLife: MIN_LIFE + Math.random() * (MAX_LIFE - MIN_LIFE),
+          vermilion: Math.random() < 0.25,
+          streak,
+          seed: Math.random() * 100,
+        })
+      }
+      capParticles()
+    }
+
+    // Click burst: subtle radial ring of 10-14 tiny ember sparks
+    const spawnBurst = (x: number, y: number) => {
+      const n = 10 + Math.floor(Math.random() * 5)
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + Math.random() * 0.5
+        const sp = 55 + Math.random() * 95
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(a) * sp,
+          vy: Math.sin(a) * sp,
+          r: 0.9 + Math.random() * 1.2,
+          life: 0,
+          maxLife: 0.7 + Math.random() * 0.5,
+          vermilion: Math.random() < 0.7,
+          streak: 0.55,
+          seed: Math.random() * 100,
+        })
+      }
+      capParticles()
+    }
+
+    /* ---------- Events ---------- */
+    const onMove = (e: PointerEvent) => {
+      const x = e.clientX
+      const y = e.clientY
+      const dx = lastX < 0 ? 0 : x - lastX
+      const dy = lastY < 0 ? 0 : y - lastY
+      lastX = x
+      lastY = y
+      const dist = Math.hypot(dx, dy)
+      if (dist < 0.5 && lastX >= 0) return
+      spawnDust(x, y, dx, dy, dist)
+    }
+    const onDown = (e: PointerEvent) => spawnBurst(e.clientX, e.clientY)
+
+    /* ---------- Simulation + render ---------- */
+    const step = (dt: number, time: number) => {
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i]
+        p.life += dt
+        if (p.life >= p.maxLife) {
+          particles.splice(i, 1)
+          continue
+        }
+        // Tiny curl/sine turbulence - zero-G drift
+        p.vx += Math.sin(time * 1.6 + p.seed) * TURBULENCE * dt
+        p.vy += Math.cos(time * 1.3 + p.seed * 1.7) * TURBULENCE * dt
+        // Gentle velocity damping (frame-rate independent)
+        const damp = Math.pow(DAMPING, dt * 60)
+        p.vx *= damp
+        p.vy *= damp
+        p.x += p.vx * dt
+        p.y += p.vy * dt
+      }
+    }
+
+    const draw = () => {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight)
+      const { r: cr, g: cg, b: cb } = palette()
+
+      for (const p of particles) {
+        const t = p.life / p.maxLife
+        // Quick fade-in, long graceful fade-out
+        const fadeIn = Math.min(1, p.life * 9)
+        const alpha = fadeIn * (1 - t) * (1 - t * 0.35)
+        if (alpha <= 0.004) continue
+
+        // Faint wind ribbon: velocity-stretched trailing line behind the particle
+        if (p.streak > 0.3) {
+          const trailX = p.x - p.vx * 0.09 * p.streak
+          const trailY = p.y - p.vy * 0.09 * p.streak
+          const ribbon = (0.06 + 0.16 * p.streak) * alpha // 0.06 - 0.22 range
+          ctx.strokeStyle = `rgba(255, 68, 0, ${ribbon.toFixed(3)})`
+          ctx.lineWidth = Math.max(0.5, p.r * 0.7)
+          ctx.lineCap = 'round'
+          ctx.beginPath()
+          ctx.moveTo(p.x, p.y)
+          ctx.lineTo(trailX, trailY)
+          ctx.stroke()
+        }
+
+        if (p.vermilion) {
+          // Electric ember with a subtle radial glow
+          const glowR = p.r * 3.6
+          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, glowR)
+          grad.addColorStop(0, `rgba(255, 68, 0, ${(alpha * 0.32).toFixed(3)})`)
+          grad.addColorStop(1, 'rgba(255, 68, 0, 0)')
+          ctx.fillStyle = grad
+          ctx.beginPath()
+          ctx.arc(p.x, p.y, glowR, 0, Math.PI * 2)
+          ctx.fill()
+          ctx.fillStyle = `rgba(255, 68, 0, ${alpha.toFixed(3)})`
+        } else {
+          // Crisp warm-white / slate stardust pinpoint
+          ctx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${(alpha * 0.92).toFixed(3)})`
+        }
+        ctx.beginPath()
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2)
+        ctx.fill()
+      }
+    }
+
+    const loop = (now: number) => {
+      rafId = requestAnimationFrame(loop)
+      let dt = (now - lastTime) / 1000
+      lastTime = now
+      if (dt > 0.05) dt = 0.05 // clamp after tab switches
+      step(dt, now / 1000)
+      draw()
+    }
+
+    /* Pause RAF entirely while the tab is hidden */
+    const onVisibility = () => {
+      if (document.hidden) {
+        if (rafId) cancelAnimationFrame(rafId)
+        rafId = 0
+      } else if (!rafId) {
+        lastTime = performance.now()
+        rafId = requestAnimationFrame(loop)
+      }
+    }
+
+    window.addEventListener('resize', resize)
+    window.addEventListener('pointermove', onMove, { passive: true })
+    window.addEventListener('pointerdown', onDown, { passive: true })
+    document.addEventListener('visibilitychange', onVisibility)
+    rafId = requestAnimationFrame(loop)
+
+    return () => {
+      cancelAnimationFrame(rafId)
+      window.removeEventListener('resize', resize)
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerdown', onDown)
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
+  }, [enabled])
+
+  if (!enabled) return null
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className="fixed inset-0 z-[45] pointer-events-none"
+      aria-hidden="true"
+    />
+  )
+}
+===== src/data/portfolio.ts =====
+/**
+ * src/data/portfolio.ts
+ *
+ * ⚠ SAMPLE PLACEHOLDER DATA — structured so every entry is easy to swap.
+ * Replace project names, metrics, hackathon results, experience and
+ * education with verified resume facts (sorvnew_res.pdf) before publishing.
+ */
+
+export type ProjectCategory = '3D / Creative' | 'Full-Stack' | 'AI / ML' | 'DevOps'
+
+export const PROJECT_CATEGORIES: ProjectCategory[] = [
+  '3D / Creative',
+  'Full-Stack',
+  'AI / ML',
+  'DevOps',
+]
+
+export interface Project {
+  id: string
+  index: string // editorial index badge '01'–'06'
+  title: string
+  year: string
+  category: ProjectCategory
+  role: string
+  summary: string
+  highlights: string[] // architecture bullets
+  stack: string[]
+  metric: string // impact metric, e.g. '60 fps'
+  metricLabel: string
+  accent: string // hex accent for glow / borders
+  mesh: string // CSS radial-mesh layers for the card visual
+}
+
+export interface SkillCategory {
+  title: string
+  skills: string[]
+}
+
+export interface Hackathon {
+  name: string
+  event: string
+  date: string
+  detail: string
+}
+
+export interface ExperienceEntry {
+  role: string
+  company: string
+  period: string
+  points: string[]
+}
+
+export interface EducationEntry {
+  degree: string
+  institution: string
+  period: string
+  detail: string
+}
+
+export interface PortfolioStats {
+  projects: string
+  technologies: string
+  hackathons: string
+  commits: string
+  commitment: string
+}
+
+export interface PortfolioData {
+  fullName: string
+  headline: string
+  location: string
+  email: string
+  github: string
+  linkedin: string
+  twitter: string
+  statement: string
+  summary: string
+  projects: Project[]
+  skillCategories: SkillCategory[]
+  marquee: string[]
+  hackathons: Hackathon[]
+  experience: ExperienceEntry[]
+  education: EducationEntry[]
+  stats: PortfolioStats
+}
+
+export const portfolioData: PortfolioData = {
+  fullName: 'Sourav Tripathi',
+  headline: 'Creative Frontend Developer',
+  location: 'India',
+  email: 'hello@souravtripathi.dev', // swap for verified public email
+  github: 'https://github.com/souravtripathi', // swap for real profile
+  linkedin: 'https://www.linkedin.com/in/souravtripathi', // swap for real profile
+  twitter: 'https://x.com/souravtripathi', // swap for real profile
+
+  statement:
+    'I build interfaces that feel like instruments — precise, responsive, alive. Code is the medium; motion, light and restraint are the grammar.',
+
+  summary:
+    'Creative frontend developer working across WebGL shaders, motion systems and production full-stack architecture. I care about performance budgets, editorial typography and interactions that feel intentional.',
+
+  projects: [
+    {
+      id: 'aether',
+      index: '01',
+      title: 'Aether 3D Configurator',
+      year: '2025',
+      category: '3D / Creative',
+      role: 'Lead Creative Developer',
+      summary:
+        'Real-time interactive vehicle and product studio with shader-driven lighting rigs and cinematic camera choreography.',
+      highlights: [
+        'Custom PBR-style shader lighting rig with studio HDRI presets',
+        'GSAP-driven camera presets and Lenis-smoothed orbit choreography',
+        'Draco-compressed glTF pipeline with lazy per-variant loading',
+        'DPR-capped renderer with graceful mobile fallback under 60 fps budget',
+      ],
+      stack: ['Three.js', 'React Three Fiber', 'Drei', 'GLSL', 'GSAP', 'Tailwind CSS'],
+      metric: '60 fps',
+      metricLabel: 'sustained on mid-range GPUs',
+      accent: '#FF4400',
+      mesh: 'radial-gradient(circle at 25% 30%, rgba(255,68,0,0.28) 0%, transparent 55%), radial-gradient(circle at 75% 70%, rgba(255,68,0,0.12) 0%, transparent 50%)',
+    },
+    {
+      id: 'nexus',
+      index: '02',
+      title: 'Nexus AI Code Reviewer',
+      year: '2025',
+      category: 'AI / ML',
+      role: 'Full-Stack Engineer',
+      summary:
+        'Automated PR review agent using RAG over repository history and AST diff analysis to comment only where it matters.',
+      highlights: [
+        'RAG pipeline indexed over repo history, style guides and past reviews',
+        'AST diff analysis scopes every comment to the changed hunks',
+        'Streaming review UI with per-finding accept / reject workflow',
+        'Dockerized workers behind a Redis-backed job queue',
+      ],
+      stack: ['Python', 'FastAPI', 'LangChain', 'PostgreSQL', 'React', 'Docker'],
+      metric: '40%+',
+      metricLabel: 'faster first-pass reviews',
+      accent: '#7C93A0',
+      mesh: 'radial-gradient(circle at 70% 25%, rgba(124,147,160,0.30) 0%, transparent 55%), radial-gradient(circle at 25% 75%, rgba(34,197,94,0.12) 0%, transparent 50%)',
+    },
+    {
+      id: 'syncboard',
+      index: '03',
+      title: 'SyncBoard Collab',
+      year: '2024',
+      category: 'Full-Stack',
+      role: 'Product Engineer',
+      summary:
+        'Real-time multiplayer Kanban and whiteboard workspace with presence, offline reconciliation and sub-second sync.',
+      highlights: [
+        'CRDT-lite board state with offline reconciliation on reconnect',
+        'Redis pub/sub fan-out across horizontally scaled Node instances',
+        'Pressure-sensitive whiteboard canvas with 120 Hz pointer sampling',
+        'Presence cursors, live avatars and per-board access control',
+      ],
+      stack: ['MongoDB', 'Express', 'React', 'Node.js', 'Socket.io', 'Redis'],
+      metric: '10K+',
+      metricLabel: 'simultaneous sockets per cluster',
+      accent: '#F59E0B',
+      mesh: 'radial-gradient(circle at 30% 70%, rgba(245,158,11,0.22) 0%, transparent 55%), radial-gradient(circle at 75% 25%, rgba(255,68,0,0.14) 0%, transparent 50%)',
+    },
+    {
+      id: 'pulsecloud',
+      index: '04',
+      title: 'PulseCloud K8s Dashboard',
+      year: '2024',
+      category: 'DevOps',
+      role: 'Backend Developer',
+      summary:
+        'Cluster observability and auto-scaling control panel with Go collectors, Prometheus rules and a live Next.js UI.',
+      highlights: [
+        'Go collector scraping kube-state metrics with sub-second resolution',
+        'Prometheus rule templates and anomaly alerts wired to Grafana',
+        'One-click scaling runbooks with dry-run previews',
+        'Next.js dashboard streaming cluster events over SSE',
+      ],
+      stack: ['Kubernetes', 'Docker', 'Go', 'Prometheus', 'Grafana', 'Next.js'],
+      metric: '35%',
+      metricLabel: 'cloud spend cut via autoscaling',
+      accent: '#38BDF8',
+      mesh: 'radial-gradient(circle at 65% 35%, rgba(56,189,248,0.22) 0%, transparent 55%), radial-gradient(circle at 25% 70%, rgba(124,147,160,0.16) 0%, transparent 50%)',
+    },
+    {
+      id: 'fintrack',
+      index: '05',
+      title: 'FinTrack PERN Ledger',
+      year: '2024',
+      category: 'Full-Stack',
+      role: 'Full-Stack Developer',
+      summary:
+        'High-throughput expense analytics and forecasting platform built on an immutable double-entry ledger.',
+      highlights: [
+        'Double-entry ledger with append-only audit trail',
+        'Composite Prisma indexes holding queries under 100 ms at scale',
+        'Forecasting API with seasonal decomposition per category',
+        'CSV / OFX import with idempotent dedupe',
+      ],
+      stack: ['PostgreSQL', 'Express', 'React', 'Node.js', 'Prisma', 'TypeScript'],
+      metric: '1M+',
+      metricLabel: 'ledger rows indexed',
+      accent: '#A78BFA',
+      mesh: 'radial-gradient(circle at 35% 30%, rgba(167,139,250,0.22) 0%, transparent 55%), radial-gradient(circle at 75% 75%, rgba(255,68,0,0.10) 0%, transparent 50%)',
+    },
+    {
+      id: 'visionpulse',
+      index: '06',
+      title: 'VisionPulse Medical AI',
+      year: '2024',
+      category: 'AI / ML',
+      role: 'ML Engineer — Hackathon',
+      summary:
+        'Real-time diagnostic imaging pipeline built from zero to demo in a 36-hour hackathon.',
+      highlights: [
+        'U-Net segmentation fine-tuned on public radiology datasets',
+        'OpenCV preprocessing with DICOM normalization',
+        'FastAPI inference endpoint responding under 300 ms',
+        'React review UI with overlay heatmaps and side-by-side compare',
+      ],
+      stack: ['PyTorch', 'OpenCV', 'FastAPI', 'React', 'TypeScript'],
+      metric: '36 hrs',
+      metricLabel: 'zero to demo at hackathon',
+      accent: '#34D399',
+      mesh: 'radial-gradient(circle at 60% 60%, rgba(52,211,153,0.22) 0%, transparent 55%), radial-gradient(circle at 25% 25%, rgba(124,147,160,0.16) 0%, transparent 50%)',
+    },
+  ],
+
+  skillCategories: [
+    {
+      title: 'Languages',
+      skills: ['TypeScript', 'JavaScript (ES2024)', 'Python', 'C++', 'Java', 'SQL', 'Go', 'GLSL'],
+    },
+    {
+      title: 'Frontend & 3D',
+      skills: ['React', 'Next.js', 'Three.js', 'React Three Fiber', 'Drei', 'GSAP', 'Lenis', 'Tailwind CSS', 'Vite'],
+    },
+    {
+      title: 'Backend & Stacks',
+      skills: ['Node.js', 'Express', 'FastAPI', 'REST & GraphQL', 'WebSockets', 'MERN Stack', 'PERN Stack'],
+    },
+    {
+      title: 'AI / ML',
+      skills: ['PyTorch', 'TensorFlow', 'LangChain', 'RAG Pipelines', 'OpenCV', 'Hugging Face', 'Vector DBs'],
+    },
+    {
+      title: 'DevOps & Cloud',
+      skills: ['Docker', 'Kubernetes', 'AWS', 'GitHub Actions CI/CD', 'Nginx', 'Terraform', 'Linux'],
+    },
+    {
+      title: 'Databases & Tools',
+      skills: ['PostgreSQL', 'MongoDB', 'Redis', 'Prisma', 'Git', 'Postman', 'Figma', 'Playwright'],
+    },
+  ],
+
+  marquee: [
+    'MERN', 'PERN', 'THREE.JS', 'DOCKER', 'KUBERNETES',
+    'PYTORCH', 'GSAP', 'TYPESCRIPT', 'POSTGRESQL', 'FASTAPI',
+  ],
+
+  hackathons: [
+    {
+      name: 'Smart India Hackathon',
+      event: 'Finalist — Software Edition',
+      date: '2025',
+      detail:
+        'Built an AI-assisted civic grievance triage platform; advanced from college rounds to the national finals.',
+    },
+    {
+      name: 'ETHIndia',
+      event: 'Track Winner / Top 10',
+      date: '2024',
+      detail:
+        'Shipped a zero-knowledge identity prototype with an on-chain attestation flow.',
+    },
+    {
+      name: '36-Hour AI Hackathon',
+      event: 'Best Build',
+      date: '2024',
+      detail:
+        'VisionPulse Medical AI — a real-time diagnostic imaging pipeline, demo-ready in 36 hours.',
+    },
+    {
+      name: 'Open Source',
+      event: 'Contributor',
+      date: 'Ongoing',
+      detail:
+        'Docs, shader examples and accessibility fixes across React and Three.js ecosystem repos.',
+    },
+  ],
+
+  experience: [
+    {
+      role: 'Frontend Developer — Creative Web',
+      company: 'Freelance / Contract',
+      period: '2024 — Present',
+      points: [
+        'Design and ship immersive marketing sites and product configurators with React, Three.js and GSAP.',
+        'Own the full loop: architecture, shader work, motion design, performance budgets and deployment.',
+        'Hold shipped projects to a 95+ Lighthouse performance budget.',
+      ],
+    },
+    {
+      role: 'Software Engineer Intern',
+      company: 'Product Startup',
+      period: '2023 — 2024',
+      points: [
+        'Built React + Node.js features for a B2B analytics dashboard used daily by 200+ seats.',
+        'Wrote REST endpoints and Prisma models; added Playwright smoke tests to CI.',
+        'Cut initial bundle size 28% via code-splitting and a dependency audit.',
+      ],
+    },
+  ],
+
+  education: [
+    {
+      degree: 'B.Tech — Computer Science & Engineering',
+      institution: 'University',
+      period: '2022 — 2026',
+      detail: 'Focus: computer graphics, distributed systems and human-computer interaction.',
+    },
+  ],
+
+  stats: {
+    projects: '6+',
+    technologies: '30+',
+    hackathons: '4',
+    commits: '1.2K+',
+    commitment: '100%',
+  },
+}
+===== src/hooks/useDeviceTier.ts =====
+import { useEffect, useState } from 'react'
+
+export interface DeviceTier {
+  isMobile: boolean
+  isTablet: boolean
+  isDesktop: boolean
+  reducedMotion: boolean
+  dpr: number
+}
+
+export function useDeviceTier(): DeviceTier {
+  const [dpr, setDpr] = useState(1)
+  const [reducedMotion, setReducedMotion] = useState(false)
+
+  useEffect(() => {
+    // Set DPR
+    const d = Math.min(window.devicePixelRatio, 2)
+    setDpr(d <= 1 ? 1 : d >= 2 ? 2 : d)
+
+    // Set reduced motion
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    setReducedMotion(mq.matches)
+
+    const handleChange = (e: MediaQueryListEvent) => {
+      setReducedMotion(e.matches)
+    }
+    mq.addEventListener('change', handleChange)
+
+    return () => mq.removeEventListener('change', handleChange)
+  }, [])
+
+  const width = window.innerWidth
+  const isMobile = width < 768
+  const isTablet = width >= 768 && width < 1440
+  const isDesktop = width >= 1440
+
+  return {
+    isMobile,
+    isTablet,
+    isDesktop,
+    reducedMotion,
+    dpr,
+  }
+}
+===== src/hooks/useLenisGsap.ts =====
+import { useEffect } from 'react'
+import Lenis from 'lenis'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+gsap.registerPlugin(ScrollTrigger)
+
+export function useLenisGsap() {
+  useEffect(() => {
+    const lenis = new Lenis({
+      duration: 1.1,
+      smoothWheel: true,
+    })
+
+    lenis.on('scroll', ScrollTrigger.update)
+
+    const raf = (time: number) => {
+      lenis.raf(time * 1000)
+    }
+
+    gsap.ticker.add(raf)
+    gsap.ticker.lagSmoothing(0)
+
+    return () => {
+      gsap.ticker.remove(raf)
+      lenis.destroy()
+    }
+  }, [])
+}
+===== src/hooks/useMagnetic.ts =====
+import { useEffect } from 'react'
+
+/**
+ * Magnetic cursor effect - desktop only.
+ * Appends a fixed vermilion dot to <body> and lerps it toward the pointer,
+ * expanding over interactive elements (a, button, [data-magnetic="true"]).
+ * Automatically disabled on touch devices or reduced-motion preference.
+ * Styles come from the .magnetic-cursor class in index.css.
+ */
+export function useMagneticCursor(): void {
+  useEffect(() => {
+    const isTouch = window.matchMedia('(pointer: coarse)').matches
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (isTouch || reducedMotion) return
+
+    const cursor = document.createElement('div')
+    cursor.id = 'claude-magnetic-cursor'
+    cursor.className = 'magnetic-cursor'
+    cursor.setAttribute('role', 'presentation')
+    // Center the dot on the pointer coordinates
+    cursor.style.transform = 'translate(-50%, -50%)'
+    document.body.appendChild(cursor)
+
+    let targetX = window.innerWidth / 2
+    let targetY = window.innerHeight / 2
+    let x = targetX
+    let y = targetY
+    let rafId = 0
+
+    const onMove = (e: MouseEvent) => {
+      targetX = e.clientX
+      targetY = e.clientY
+      const el = document.elementFromPoint(e.clientX, e.clientY)
+      const interactive = !!el?.closest('a, button, [data-magnetic="true"]')
+      cursor.classList.toggle('expanded', interactive)
+    }
+
+    const animate = () => {
+      // Lerp toward the pointer for the magnetic trailing feel
+      x += (targetX - x) * 0.15
+      y += (targetY - y) * 0.15
+      cursor.style.left = `${x}px`
+      cursor.style.top = `${y}px`
+      rafId = requestAnimationFrame(animate)
+    }
+    rafId = requestAnimationFrame(animate)
+
+    window.addEventListener('mousemove', onMove, { passive: true })
+
+    return () => {
+      cancelAnimationFrame(rafId)
+      window.removeEventListener('mousemove', onMove)
+      cursor.remove()
+    }
+  }, [])
+}
+===== src/hooks/usePortfolioAnimations.ts =====
+/* src/hooks/usePortfolioAnimations.ts - Site-wide GSAP choreography (ScrollTrigger + Draggable)
+ *
+ * SAFETY RULE: no gsap.from() with scroll-triggered opacity anywhere.
+ * Every reveal uses fromTo({opacity: 0.99, y: 28} -> {opacity: 1, y: 0})
+ * with clearProps, once: true and invalidateOnRefresh, so an element can
+ * NEVER be left stuck invisible if a trigger misfires or positions shift.
+ */
+import { useEffect } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { Draggable } from 'gsap/Draggable'
+
+gsap.registerPlugin(ScrollTrigger, Draggable)
+
+export function usePortfolioAnimations() {
+  useEffect(() => {
+    // Reduced motion: leave everything in its natural, fully visible state
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (prefersReduced) return
+
+    const ctx = gsap.context(() => {
+      /* 1. Razor-thin scroll progress bar (scaleX 0 -> 1, scrubbed) */
+      gsap.to('[data-progress-bar]', {
+        scaleX: 1,
+        ease: 'none',
+        scrollTrigger: { start: 0, end: 'max', scrub: 0.3 },
+      })
+
+      /* 2. Hero entrance timeline: staggered reveal, clearProps so no residue */
+      gsap.utils.toArray<HTMLElement>('[data-hero]').forEach((el, i) => {
+        gsap.fromTo(
+          el,
+          { y: 42, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 1.0,
+            ease: 'power4.out',
+            delay: 0.25 + i * 0.14,
+            clearProps: 'transform,opacity',
+          }
+        )
+      })
+
+      /* Hero parallax drift on text + canvas while scrolling away */
+      gsap.to('[data-hero-content]', {
+        y: -90,
+        ease: 'none',
+        scrollTrigger: { trigger: '#home', start: 'top top', end: 'bottom top', scrub: 0.8 },
+      })
+      gsap.to('[data-hero-canvas]', {
+        y: 140,
+        opacity: 0.35,
+        scale: 0.92,
+        ease: 'none',
+        scrollTrigger: { trigger: '#home', start: 'top top', end: 'bottom top', scrub: 0.8 },
+      })
+
+      /* 3. Section heading reveals - safe fromTo pattern */
+      gsap.utils.toArray<HTMLElement>('h2[data-reveal]').forEach((el) => {
+        gsap.fromTo(
+          el,
+          { opacity: 0.99, y: 28 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.7,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: { trigger: el, start: 'top 95%', once: true, invalidateOnRefresh: true },
+          }
+        )
+      })
+
+      /* 4. Selected Projects cards - per-card triggers, staggered delay,
+            impossible to get stuck invisible (from state is 0.99, not 0) */
+      gsap.utils.toArray<HTMLElement>('[data-project-card]').forEach((el, i) => {
+        gsap.fromTo(
+          el,
+          { opacity: 0.99, y: 28 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.7,
+            ease: 'power3.out',
+            delay: Math.min(i * 0.08, 0.32),
+            clearProps: 'transform,opacity',
+            scrollTrigger: { trigger: el, start: 'top 95%', once: true, invalidateOnRefresh: true },
+          }
+        )
+      })
+
+      /* Floating inset preview cards: gentle vertical parallax (no opacity) */
+      gsap.utils.toArray<HTMLElement>('[data-project-inset]').forEach((el) =>
+        gsap.fromTo(
+          el,
+          { y: -16 },
+          {
+            y: 16,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: el.closest('[data-project-card]') || el,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 1,
+              invalidateOnRefresh: true,
+            },
+          }
+        )
+      )
+
+      /* 5. Skills bento cards - same safe pattern */
+      gsap.utils.toArray<HTMLElement>('[data-skill-card]').forEach((el, i) => {
+        gsap.fromTo(
+          el,
+          { opacity: 0.99, y: 28 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.7,
+            ease: 'power3.out',
+            delay: Math.min(i * 0.06, 0.3),
+            clearProps: 'transform,opacity',
+            scrollTrigger: { trigger: el, start: 'top 95%', once: true, invalidateOnRefresh: true },
+          }
+        )
+      })
+
+      /* 6. Experience timeline: scroll-drawn hairline track (transform only) */
+      gsap.utils.toArray<HTMLElement>('[data-timeline-track]').forEach((el) =>
+        gsap.fromTo(
+          el,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            ease: 'none',
+            transformOrigin: 'top',
+            scrollTrigger: {
+              trigger: el.parentElement,
+              start: 'top 78%',
+              end: 'bottom 55%',
+              scrub: 0.6,
+              invalidateOnRefresh: true,
+            },
+          }
+        )
+      )
+
+      /* 7. About stats: count-up once in view. Text-only - the element is
+            never hidden, so a missed trigger can't blank it out. */
+      gsap.utils.toArray<HTMLElement>('[data-stat-value]').forEach((el) => {
+        const raw = (el.textContent || '').trim()
+        const match = raw.match(/^([\d.]+)(.*)$/)
+        if (!match) return
+        const end = parseFloat(match[1])
+        const suffix = match[2] // '+', 'K+', '%'...
+        const decimals = match[1].includes('.') ? 1 : 0
+        const counter = { v: 0 }
+        gsap.to(counter, {
+          v: end,
+          duration: 1.8,
+          ease: 'power2.out',
+          scrollTrigger: { trigger: el, start: 'top 92%', once: true, invalidateOnRefresh: true },
+          onUpdate: () => {
+            el.textContent = counter.v.toFixed(decimals) + suffix
+          },
+        })
+      })
+    })
+
+    /* Draggable tech-marquee strip: grab, drag left/right, smooth return.
+       Managed outside gsap.context so instances are killed explicitly. */
+    const draggables: { kill: () => void }[] = []
+    gsap.utils.toArray<HTMLElement>('[data-marquee-drag]').forEach((el) => {
+      el.style.cursor = 'grab'
+      draggables.push(
+        ...Draggable.create(el, {
+          type: 'x',
+          inertia: false,
+          onDragStart: () => {
+            el.style.cursor = 'grabbing'
+          },
+          onDragEnd: () => {
+            el.style.cursor = 'grab'
+            gsap.to(el, { x: 0, duration: 0.9, ease: 'power4.out' })
+          },
+        })
+      )
+    })
+
+    /* Recalculate every trigger once fonts/Lenis have settled, so positions
+       are accurate and nothing stays stuck in its "from" state. */
+    const rafId = requestAnimationFrame(() => ScrollTrigger.refresh())
+    const timerId = window.setTimeout(() => ScrollTrigger.refresh(), 150)
+
+    return () => {
+      cancelAnimationFrame(rafId)
+      window.clearTimeout(timerId)
+      draggables.forEach((d) => d.kill())
+      ctx.revert()
+    }
+  }, [])
+}
+===== src/hooks/useTheme.ts =====
+/* src/hooks/useTheme.ts - Theme store with DOM polarity sync */
+import { create } from 'zustand'
+
+export type Theme = 'light' | 'dark'
+
+const STORAGE_KEY = 'theme'
+
+/**
+ * Apply polarity to <html> so :root[data-theme='...'] tokens resolve.
+ * CSS backgrounds/colors are scoped to html[data-theme], so this attribute
+ * MUST exist from the very first paint or the page renders flat white.
+ */
+function applyTheme(theme: Theme) {
+  if (typeof document === 'undefined') return
+  document.documentElement.setAttribute('data-theme', theme)
+  try {
+    localStorage.setItem(STORAGE_KEY, theme)
+  } catch {
+    /* storage unavailable (private mode) - non-fatal */
+  }
+}
+
+function resolveInitialTheme(): Theme {
+  if (typeof window === 'undefined') return 'dark'
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY)
+    if (stored === 'light' || stored === 'dark') return stored
+  } catch {
+    /* ignore */
+  }
+  return 'dark'
+}
+
+const initialTheme: Theme = resolveInitialTheme()
+
+interface ThemeState {
+  theme: Theme
+  setTheme: (theme: Theme) => void
+  toggleTheme: () => void
+}
+
+export const useTheme = create<ThemeState>((set, get) => ({
+  theme: initialTheme,
+  setTheme: (theme: Theme) => {
+    set({ theme })
+    applyTheme(theme)
+  },
+  toggleTheme: () => {
+    const next: Theme = get().theme === 'dark' ? 'light' : 'dark'
+    set({ theme: next })
+    applyTheme(next)
+  },
+}))
+
+/* Guarantee <html data-theme> is set at module import time, before first render,
+   even if no component ever calls setTheme. */
+if (typeof document !== 'undefined') {
+  document.documentElement.setAttribute('data-theme', initialTheme)
+}
+===== src/index.css =====
+/* src/index.css - Design System for Awwwards-Level Personal Portfolio */
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+@import "tailwindcss";
+
+/* ============ COLOR TOKENS ============ */
+
+/* Dark Mode (Hero / Portal / Contact - Reference 3 DNA) */
+:root[data-theme='dark'] {
+  --bg-dark: #0A0A0A;          /* deep obsidian, never flat pure black */
+  --surface-dark: #141414;
+  --ink-dark: #EAE5E1;         /* warm editorial off-white */
+  --muted-dark: #8C8681;
+  --accent: #FF4400;           /* electric vermilion/orange dot */
+  --status-green: #22C55E;     /* pulsing availability dot */
+  --hairline: rgba(234, 229, 225, 0.15); /* theme-aware hairline border */
+  --surface-1: #0F0F10;        /* alternating section surface */
+  --surface-2: #141414;        /* deeper alternating section surface */
+}
+
+/* Light Mode (Selected Projects / Archive / Craft - References 1 & 2 DNA) */
+:root[data-theme='light'] {
+  --bg-light: #F1F2EE;         /* warm architectural paper */
+  --surface-light: #E6E7E1;
+  --ink-light: #161616;
+  --muted-light: #5E5F5A;
+  --wireframe-slate: #7C93A0;  /* subtle technical blue-grey */
+  --hairline: rgba(22, 22, 22, 0.15);
+  --surface-1: #EAEBE5;
+  --surface-2: #E2E3DC;
+
+  /* Aliases so EVERY section referencing the core tokens flips cleanly
+     between dark obsidian and light paper when the theme toggles */
+  --bg-dark: #F1F2EE;
+  --ink-dark: #161616;
+  --muted-dark: #5E5F5A;
+}
+
+/* ============ BASE POLARITY (html / body) ============ */
+/* CRITICAL: backgrounds must live on html AND body, scoped to the
+   data-theme attribute on <html>, or the page renders flat white. */
+
+html,
+body {
+  overflow-x: hidden;
+  min-height: 100%;
+}
+
+html[data-theme='dark'],
+html[data-theme='dark'] body {
+  background-color: #0A0A0A;
+  color: #EAE5E1;
+}
+
+html[data-theme='light'],
+html[data-theme='light'] body {
+  background-color: #F1F2EE;
+  color: #161616;
+}
+
+body {
+  transition: background-color 0.5s ease, color 0.5s ease;
+}
+
+/* ============ TEXTURE / FILM GRAIN ============ */
+html[data-theme='dark'] {
+  background-image:
+    radial-gradient(at 50% 0%, rgba(255, 255, 255, 0.03) 0%, transparent 50%),
+    radial-gradient(at 50% 100%, rgba(0, 0, 0, 0.02) 0%, transparent 50%);
+  background-attachment: fixed;
+  background-size: cover;
+}
+
+html[data-theme='light'] {
+  background-image:
+    radial-gradient(at 50% 0%, rgba(255, 255, 255, 0.6) 0%, transparent 50%),
+    radial-gradient(at 50% 100%, rgba(0, 0, 0, 0.02) 0%, transparent 50%);
+  background-attachment: fixed;
+  background-size: cover;
+}
+
+/* Reduced motion fallback */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    background-attachment: scroll;
+  }
+}
+
+/* ============ TYPOGRAPHY ============ */
+
+/* Display font - sharp neo-grotesque */
+.display-font {
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+/* Body sans */
+.body-font {
+  font-family: 'Inter', sans-serif;
+}
+
+/* Technical monospace */
+.monospace-font {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* CRITICAL FIX: Prevent mid-word broken typography */
+.display-word {
+  word-break: keep-all;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+/* Fluid sizing with clamp() */
+.heading-large {
+  font-size: clamp(5rem, 12vw, 10rem);
+  line-height: 1.1;
+}
+
+.heading-medium {
+  font-size: clamp(3rem, 8vw, 5rem);
+  line-height: 1.2;
+}
+
+.heading-small {
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  line-height: 1.3;
+}
+
+/* ============ SCRIM FOR TEXT OVER RENDERS ============ */
+.text-with-scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.4) 50%,
+    rgba(0, 0, 0, 0.6) 100%
+  );
+}
+
+/* ============ CUSTOM SCROLLBAR ============ */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--muted-dark, #8C8681);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--accent, #FF4400);
+}
+
+/* ============ LIGHT MODE SCROLLBAR ============ */
+[data-theme='light'] ::-webkit-scrollbar-thumb {
+  background-color: var(--muted-light);
+}
+
+[data-theme='light'] ::-webkit-scrollbar-thumb:hover {
+  background-color: var(--wireframe-slate);
+}
+
+/* ============ CUSTOM CURSOR (will be overridden by JS) ============ */
+.magnetic-cursor {
+  width: 20px;
+  height: 20px;
+  background: var(--accent, #FF4400);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  mix-blend-mode: difference;
+  transition: width 0.2s ease, height 0.2s ease;
+}
+
+/* Expanded state */
+.magnetic-cursor.expanded {
+  width: 40px;
+  height: 40px;
+}
+
+/* ============ STATEMENT WORD REVEAL ============ */
+.statement-words .reveal-word {
+  opacity: 0.12;
+  transition: opacity 0.6s ease;
+}
+
+.statement-words.is-visible .reveal-word {
+  opacity: 1;
+}
+
+/* ============ TECH MARQUEE ============ */
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 28s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+
+  .statement-words .reveal-word {
+    opacity: 1;
+    transition: none;
+  }
+}
+
+/* ============ FOCUS STATES ============ */
+*:focus-visible {
+  outline: 2px solid var(--accent, #FF4400);
+  outline-offset: 2px;
+}
+
+/* ============ REDUCED MOTION ============ */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ============ PRINT STYLE OVERRIDES ============ */
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+===== src/main.tsx =====
+import './index.css'
+import { createRoot } from 'react-dom/client'
+import { StrictMode } from 'react'
+import App from './App'
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>
+)
+===== src/sections/About.tsx =====
+/* src/sections/About.tsx - Bio, philosophy and real animated stats */
+import type { PortfolioStats } from '@data/portfolio'
+
+export function About({ data }: { data: any }) {
+  const stats: PortfolioStats = data?.stats || {
+    projects: '6+',
+    technologies: '30+',
+    hackathons: '4',
+    commits: '1.2K+',
+    commitment: '100%',
+  }
+
+  const statCards = [
+    { value: stats.projects, label: 'Projects Shipped' },
+    { value: stats.technologies, label: 'Technologies' },
+    { value: stats.hackathons, label: 'Hackathons' },
+    { value: stats.commits, label: 'Open-Source Commits' },
+  ]
+
+  return (
+    <section id="about" className="relative py-24 md:py-32 overflow-hidden bg-[var(--surface-2)]">
+      <div className="max-w-7xl mx-auto px-6 md:px-12">
+        {/* Section header */}
+        <header className="mb-14">
+          <p className="text-[11px] uppercase tracking-[0.25em] text-[#FF4400] mb-4">
+            About
+          </p>
+          <h2
+            data-reveal
+            className="display-font text-3xl md:text-5xl font-bold tracking-tight text-[var(--ink-dark)] max-w-3xl"
+          >
+            Engineer by training,
+            <br className="hidden md:block" />
+            craftsperson by obsession.
+          </h2>
+        </header>
+
+        {/* Bio grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-12 mb-16">
+          <div className="space-y-6">
+            <p className="body-font text-base md:text-lg leading-relaxed text-[var(--ink-dark)]/80">
+              {data?.summary}
+            </p>
+            <p className="body-font text-base md:text-lg leading-relaxed text-[var(--ink-dark)]/60">
+              I sit between design and infrastructure: comfortable writing a GLSL fragment
+              shader in the morning and a Prisma migration in the afternoon. My work favors
+              editorial typography, deliberate motion and performance budgets that are
+              enforced, not aspirational.
+            </p>
+            <p className="body-font text-base md:text-lg leading-relaxed text-[var(--ink-dark)]/60">
+              Currently open to frontend and creative-engineering roles, plus select
+              freelance collaborations.
+            </p>
+          </div>
+
+          {/* Philosophy card */}
+          <div className="rounded-2xl border border-[var(--hairline)] bg-[var(--surface-1)] p-8 flex flex-col justify-center">
+            <p className="text-[11px] uppercase tracking-[0.25em] text-[#FF4400] mb-5">
+              Philosophy
+            </p>
+            <p className="display-font text-xl md:text-2xl font-bold leading-snug tracking-tight text-[var(--ink-dark)]">
+              Restraint is a feature. Motion is meaning. Performance is respect for the
+              user.
+            </p>
+            <div className="mt-6 flex items-center gap-2.5">
+              <span className="w-2 h-2 rounded-full bg-[#22C55E] animate-pulse" />
+              <span className="text-[11px] uppercase tracking-[0.2em] text-[var(--muted-dark)]">
+                {stats.commitment} commitment · based in {data?.location || 'India'}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Real stats - no zeros, no placeholders */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
+          {statCards.map((stat) => (
+            <div
+              key={stat.label}
+              className="rounded-2xl border border-[var(--hairline)] bg-[var(--surface-1)] p-6 md:p-8 text-center transition-colors duration-300 hover:border-[#FF4400]/40"
+            >
+              <p
+                data-stat-value
+                className="display-font text-4xl md:text-5xl font-bold text-[#FF4400] mb-2"
+                style={{ textShadow: '0 0 24px rgba(255,68,0,0.35)' }}
+              >
+                {stat.value}
+              </p>
+              <p className="text-[10px] md:text-[11px] uppercase tracking-[0.2em] text-[var(--muted-dark)]">
+                {stat.label}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+===== src/sections/Contact.tsx =====
+/* src/sections/Contact.tsx - Oversized CTA, live IST clock, copy-email feedback, social pills */
+import { useEffect, useState } from 'react'
+import type { SVGProps } from 'react'
+
+/* Brand marks inline: lucide-react v1 removed brand icons (Github/Linkedin/Twitter) */
+function GithubIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1.17-.02-2.12-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.72-1.54-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.04 11.04 0 0 1 5.78 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.54-.02 2.79-.02 3.17 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
+    </svg>
+  )
+}
+
+function LinkedinIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.72v20.55C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.72C24 .77 23.2 0 22.22 0Z" />
+    </svg>
+  )
+}
+
+function XIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23Zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64Z" />
+    </svg>
+  )
+}
+
+export function Contact({ data }: { data: any }) {
+  const [now, setNow] = useState(() => new Date())
+  const [copied, setCopied] = useState(false)
+
+  // Live local clock (IST)
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 1000)
+    return () => clearInterval(id)
+  }, [])
+
+  const localTime = new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true,
+  }).format(now)
+
+  const email: string = data?.email || 'hello@example.com'
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(email)
+    } catch {
+      // Clipboard API unavailable (insecure context) - fallback select-free path
+      const ta = document.createElement('textarea')
+      ta.value = email
+      document.body.appendChild(ta)
+      ta.select()
+      document.execCommand('copy')
+      ta.remove()
+    }
+    setCopied(true)
+    window.setTimeout(() => setCopied(false), 2000)
+  }
+
+  const socials = [
+    { label: 'GitHub', href: data?.github, Icon: GithubIcon },
+    { label: 'LinkedIn', href: data?.linkedin, Icon: LinkedinIcon },
+    { label: 'X', href: data?.twitter, Icon: XIcon },
+  ].filter((s) => !!s.href)
+
+  return (
+    <section
+      id="contact"
+      className="relative py-24 md:py-32 overflow-hidden bg-[var(--surface-1)] border-t border-[var(--hairline)]"
+    >
+      {/* Ambient vermilion glow */}
+      <div
+        className="pointer-events-none absolute -top-32 right-0 w-[480px] h-[480px] rounded-full opacity-10 blur-3xl"
+        style={{ background: 'radial-gradient(circle, #FF4400 0%, transparent 70%)' }}
+        aria-hidden="true"
+      />
+
+      <div className="relative max-w-7xl mx-auto px-6 md:px-12">
+        <p className="text-[11px] uppercase tracking-[0.25em] text-[#FF4400] mb-8">
+          Contact
+        </p>
+
+        {/* Oversized CTA */}
+        <h2
+          data-reveal
+          className="display-font font-bold tracking-tight leading-[1.02] text-[var(--ink-dark)] mb-14 max-w-5xl"
+          style={{ fontSize: 'clamp(2.4rem, 6vw, 6rem)' }}
+        >
+          Let's build something{' '}
+          <span className="text-[#FF4400]">unforgettable.</span>
+        </h2>
+
+        <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-8">
+          {/* Email + socials */}
+          <div className="rounded-2xl border border-[var(--hairline)] bg-[var(--surface-2)] p-8 md:p-10">
+            <p className="text-[11px] uppercase tracking-[0.2em] text-[var(--muted-dark)] mb-3">
+              Email
+            </p>
+            <div className="flex flex-wrap items-center gap-4 mb-10">
+              <a
+                href={`mailto:${email}`}
+                className="display-font text-lg md:text-2xl font-bold tracking-tight text-[var(--ink-dark)] hover:text-[#FF4400] transition-colors duration-300 break-all"
+              >
+                {email}
+              </a>
+              <button
+                onClick={handleCopyEmail}
+                className={`rounded-full px-5 py-2 text-xs font-medium tracking-widest uppercase border transition-all duration-300 ${
+                  copied
+                    ? 'bg-[#22C55E] border-[#22C55E] text-black'
+                    : 'border-[var(--hairline)] text-[var(--ink-dark)] hover:border-[#FF4400]/60 hover:text-[#FF4400]'
+                }`}
+                aria-live="polite"
+              >
+                {copied ? 'Copied!' : 'Copy Email'}
+              </button>
+            </div>
+
+            <p className="text-[11px] uppercase tracking-[0.2em] text-[var(--muted-dark)] mb-4">
+              Elsewhere
+            </p>
+            <div className="flex flex-wrap gap-3">
+              {socials.map(({ label, href, Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2.5 rounded-full border border-[var(--hairline)] px-5 py-2.5 text-xs uppercase tracking-[0.15em] text-[var(--ink-dark)]/80 hover:border-[#FF4400]/60 hover:text-[#FF4400] transition-colors duration-300"
+                >
+                  <Icon width={15} height={15} />
+                  {label}
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {/* Availability & live clock card (replaces the old map placeholder) */}
+          <div className="rounded-2xl border border-[var(--hairline)] bg-[var(--surface-2)] p-8 md:p-10 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center gap-2.5 mb-6">
+                <span className="w-2 h-2 rounded-full bg-[#22C55E] animate-pulse" />
+                <span className="text-[11px] uppercase tracking-[0.2em] text-[#22C55E]">
+                  Available for work
+                </span>
+              </div>
+
+              <p className="text-[11px] uppercase tracking-[0.2em] text-[var(--muted-dark)] mb-2">
+                Local time · {data?.location || 'India'} (IST)
+              </p>
+              <p
+                className="display-font text-4xl md:text-5xl font-bold tracking-tight text-[var(--ink-dark)] tabular-nums mb-8"
+                aria-label={`Local time in India: ${localTime}`}
+              >
+                {localTime}
+              </p>
+            </div>
+
+            <div className="pt-6 border-t border-[var(--hairline)]">
+              <p className="body-font text-sm leading-relaxed text-[var(--ink-dark)]/60">
+                Remote-friendly across timezones. Typical response within 24 hours.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer line */}
+        <footer className="mt-20 pt-8 border-t border-[var(--hairline)] flex flex-col md:flex-row items-center justify-between gap-4">
+          <p className="text-[11px] uppercase tracking-[0.2em] text-[var(--muted-dark)]">
+            © {new Date().getFullYear()} {data?.fullName || 'Sourav Tripathi'}
+          </p>
+          <p className="text-[11px] uppercase tracking-[0.2em] text-[var(--muted-dark)]">
+            Designed &amp; built with React, Three.js, GSAP and Tailwind
+          </p>
+        </footer>
+      </div>
+    </section>
+  )
+}
+===== src/sections/Experience.tsx =====
+/* src/sections/Experience.tsx - Work + hackathons dual timeline with education strip */
+import type { EducationEntry, ExperienceEntry, Hackathon } from '@data/portfolio'
+
+export function Experience({ data }: { data: any }) {
+  const experience: ExperienceEntry[] = data?.experience || []
+  const hackathons: Hackathon[] = data?.hackathons || []
+  const education: EducationEntry[] = data?.education || []
+
+  return (
+    <section
+      id="experience"
+      className="relative py-24 md:py-32 overflow-hidden bg-[var(--surface-1)] border-y border-[var(--hairline)]"
+    >
+      <div className="max-w-7xl mx-auto px-6 md:px-12">
+        {/* Section header */}
+        <header className="mb-14">
+          <p className="text-[11px] uppercase tracking-[0.25em] text-[#FF4400] mb-4">
+            Journey
+          </p>
+          <h2
+            data-reveal
+            className="display-font text-3xl md:text-5xl font-bold tracking-tight text-[var(--ink-dark)]"
+          >
+            Experience &amp; hackathons
+          </h2>
+        </header>
+
+        {/* Dual timeline */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
+          {/* Left rail: work experience */}
+          <div>
+            <h3 className="text-[11px] uppercase tracking-[0.25em] text-[var(--muted-dark)] mb-8">
+              Work
+            </h3>
+            <div className="relative pl-8 space-y-10">
+              {/* Scroll-drawn hairline accent track */}
+              <span
+                data-timeline-track
+                className="absolute left-0 top-0 bottom-0 w-px bg-[#FF4400]/40 origin-top"
+                aria-hidden="true"
+              />
+              {experience.map((entry) => (
+                <div key={`${entry.company}-${entry.period}`} className="relative">
+                  {/* Track dot */}
+                  <span className="absolute -left-[37px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#FF4400] shadow-[0_0_12px_rgba(255,68,0,0.6)]" />
+
+                  {/* Year badge */}
+                  <span className="inline-block rounded-full border border-[var(--hairline)] px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-[var(--muted-dark)] mb-3">
+                    {entry.period}
+                  </span>
+
+                  <h4 className="display-font text-lg md:text-xl font-bold tracking-tight text-[var(--ink-dark)]">
+                    {entry.role}
+                  </h4>
+                  <p className="text-sm text-[#FF4400] mb-4">{entry.company}</p>
+
+                  <ul className="space-y-2">
+                    {entry.points.map((point) => (
+                      <li
+                        key={point}
+                        className="flex items-start gap-2.5 text-sm text-[var(--ink-dark)]/70"
+                      >
+                        <span className="w-1 h-1 rounded-full bg-[var(--muted-dark)] mt-2 flex-shrink-0" />
+                        <span className="body-font leading-relaxed">{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Right rail: hackathons & achievements */}
+          <div>
+            <h3 className="text-[11px] uppercase tracking-[0.25em] text-[var(--muted-dark)] mb-8">
+              Hackathons &amp; Wins
+            </h3>
+            <div className="relative pl-8 space-y-10">
+              {/* Scroll-drawn hairline accent track */}
+              <span
+                data-timeline-track
+                className="absolute left-0 top-0 bottom-0 w-px bg-[#FF4400]/40 origin-top"
+                aria-hidden="true"
+              />
+              {hackathons.map((entry) => (
+                <div key={`${entry.name}-${entry.date}`} className="relative">
+                  {/* Track dot */}
+                  <span className="absolute -left-[37px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#22C55E] shadow-[0_0_12px_rgba(34,197,94,0.5)]" />
+
+                  {/* Year badge */}
+                  <span className="inline-block rounded-full border border-[var(--hairline)] px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-[var(--muted-dark)] mb-3">
+                    {entry.date}
+                  </span>
+
+                  <h4 className="display-font text-lg md:text-xl font-bold tracking-tight text-[var(--ink-dark)]">
+                    {entry.name}
+                  </h4>
+                  <p className="text-sm text-[#22C55E] mb-3">{entry.event}</p>
+                  <p className="body-font text-sm leading-relaxed text-[var(--ink-dark)]/70">
+                    {entry.detail}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Education strip */}
+        {education.length > 0 && (
+          <div className="mt-16 pt-10 border-t border-[var(--hairline)] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {education.map((entry) => (
+              <div
+                key={entry.degree}
+                className="rounded-2xl border border-[var(--hairline)] bg-[var(--surface-2)] p-6"
+              >
+                <p className="text-[10px] uppercase tracking-[0.2em] text-[#FF4400] mb-3">
+                  Education · {entry.period}
+                </p>
+                <h4 className="display-font text-base font-bold tracking-tight text-[var(--ink-dark)] mb-1">
+                  {entry.degree}
+                </h4>
+                <p className="text-sm text-[var(--muted-dark)] mb-3">{entry.institution}</p>
+                <p className="body-font text-sm leading-relaxed text-[var(--ink-dark)]/70">
+                  {entry.detail}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+===== src/sections/SelectedProjects.tsx =====
+/* src/sections/SelectedProjects.tsx - Wide cinematic layered showcase + working drawer */
+import { useMemo, useState } from 'react'
+import { ProjectDrawer } from '@components/ProjectDrawer'
+import type { Project } from '@data/portfolio'
+
+const TABS = ['All', '3D / Creative', 'Full-Stack', 'AI / ML', 'DevOps'] as const
+type Tab = (typeof TABS)[number]
+
+export function SelectedProjects({ data }: { data: any }) {
+  const [activeTab, setActiveTab] = useState<Tab>('All')
+  const [selected, setSelected] = useState<Project | null>(null)
+
+  const projects: Project[] = data?.projects || []
+
+  const filtered = useMemo(
+    () =>
+      activeTab === 'All'
+        ? projects
+        : projects.filter((p) => p.category === activeTab),
+    [projects, activeTab]
+  )
+
+  return (
+    <section
+      id="work"
+      className="relative py-24 md:py-32 overflow-hidden bg-[var(--surface-1)] border-y border-[var(--hairline)]"
+    >
+      <div className="max-w-7xl mx-auto px-6 md:px-12">
+        {/* Section header */}
+        <header className="mb-14">
+          <p className="text-[11px] uppercase tracking-[0.25em] text-[#FF4400] mb-4">
+            Selected Work
+          </p>
+          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+            <h2
+              data-reveal
+              className="display-font text-3xl md:text-5xl font-bold tracking-tight text-[var(--ink-dark)]"
+            >
+              Projects that shipped
+            </h2>
+
+            {/* Filter tabs - actually filter */}
+            <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter projects by category">
+              {TABS.map((tab) => {
+                const isActive = tab === activeTab
+                return (
+                  <button
+                    key={tab}
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveTab(tab)}
+                    className={`rounded-full px-4 py-2 text-[11px] uppercase tracking-[0.15em] border transition-all duration-300 ${
+                      isActive
+                        ? 'bg-[#FF4400] border-[#FF4400] text-white shadow-[0_0_24px_rgba(255,68,0,0.35)]'
+                        : 'border-[var(--hairline)] text-[var(--ink-dark)]/70 hover:border-[#FF4400]/60 hover:text-[#FF4400]'
+                    }`}
+                  >
+                    {tab}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        </header>
+
+        {/* Cinematic wide cards */}
+        <div className="flex flex-col gap-8">
+          {filtered.map((project) => (
+            <button
+              key={project.id}
+              onClick={() => setSelected(project)}
+              data-project-card
+              data-magnetic="true"
+              className="group relative w-full text-left overflow-hidden rounded-2xl border border-[var(--hairline)] aspect-[4/3] sm:aspect-[16/9] lg:aspect-[2/1] transition-all duration-500 hover:scale-[1.008] hover:border-[#FF4400]/60 hover:shadow-[0_0_60px_rgba(255,68,0,0.14)] focus-visible:border-[#FF4400]"
+              aria-label={`Open case study: ${project.title}`}
+            >
+              {/* Layer 1: bespoke radial mesh */}
+              <div
+                className="absolute inset-0 transition-transform duration-700 group-hover:scale-[1.04]"
+                style={{ background: `${project.mesh}, var(--surface-1)` }}
+              />
+
+              {/* Layer 2: technical grid overlay */}
+              <div
+                className="absolute inset-0 opacity-[0.07]"
+                style={{
+                  backgroundImage:
+                    'linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px)',
+                  backgroundSize: '48px 48px',
+                }}
+              />
+
+              {/* Layer 3: giant editorial index */}
+              <span className="absolute top-4 left-6 display-font text-6xl md:text-8xl font-bold text-[var(--ink-dark)]/10 group-hover:text-[#FF4400]/25 transition-colors duration-500 select-none">
+                {project.index}
+              </span>
+
+              {/* Content: bottom band */}
+              <div className="absolute inset-x-0 bottom-0 p-6 md:p-8 flex items-end justify-between gap-6">
+                <div className="min-w-0">
+                  {/* Category + year */}
+                  <div className="flex flex-wrap items-center gap-3 mb-3">
+                    <span
+                      className="rounded-full border px-3 py-1 text-[10px] uppercase tracking-[0.2em]"
+                      style={{ borderColor: `${project.accent}66`, color: project.accent }}
+                    >
+                      {project.category}
+                    </span>
+                    <span className="text-[10px] uppercase tracking-[0.2em] text-[var(--muted-dark)]">
+                      {project.year}
+                    </span>
+                  </div>
+
+                  <h3 className="display-font text-2xl md:text-4xl font-bold tracking-tight text-[var(--ink-dark)] mb-2">
+                    {project.title}
+                  </h3>
+
+                  <p className="body-font text-sm md:text-base text-[var(--ink-dark)]/65 max-w-xl line-clamp-2 mb-4">
+                    {project.summary}
+                  </p>
+
+                  {/* Impact metric */}
+                  <div className="flex items-baseline gap-2">
+                    <span
+                      className="display-font text-xl md:text-2xl font-bold"
+                      style={{ color: project.accent }}
+                    >
+                      {project.metric}
+                    </span>
+                    <span className="text-[10px] uppercase tracking-[0.2em] text-[var(--muted-dark)]">
+                      {project.metricLabel}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Layer 4: floating inset technical preview card */}
+                <div
+                  data-project-inset
+                  className="hidden lg:block w-64 shrink-0 rounded-xl border border-[var(--hairline)] bg-black/40 backdrop-blur-md p-4 transition-transform duration-500 group-hover:-translate-y-2"
+                >
+                  <p className="text-[10px] uppercase tracking-[0.2em] text-[var(--muted-dark)] mb-3">
+                    Technical Preview
+                  </p>
+                  <div className="flex flex-wrap gap-1.5 mb-3">
+                    {project.stack.slice(0, 4).map((tech) => (
+                      <span
+                        key={tech}
+                        className="rounded-full border border-[var(--hairline)] px-2 py-0.5 text-[10px] text-[var(--ink-dark)]/75"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                    {project.stack.length > 4 && (
+                      <span className="rounded-full border border-[var(--hairline)] px-2 py-0.5 text-[10px] text-[var(--muted-dark)]">
+                        +{project.stack.length - 4}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[10px] uppercase tracking-[0.15em] text-[#FF4400]">
+                    View case study →
+                  </p>
+                </div>
+              </div>
+            </button>
+          ))}
+        </div>
+
+        {/* Empty-filter safeguard (never renders with current data) */}
+        {filtered.length === 0 && (
+          <p className="text-center text-[var(--muted-dark)] py-16">
+            No projects in this category yet.
+          </p>
+        )}
+      </div>
+
+      {/* Case-study drawer */}
+      <ProjectDrawer project={selected} onClose={() => setSelected(null)} />
+    </section>
+  )
+}
+===== src/sections/Skills.tsx =====
+/* src/sections/Skills.tsx - Balanced 3x2 bento grid + infinite tech marquee */
+import type { SkillCategory } from '@data/portfolio'
+
+export function Skills({ data }: { data: any }) {
+  const categories: SkillCategory[] = data?.skillCategories || []
+  const marquee: string[] = data?.marquee || []
+
+  // Duplicate the list so the -50% translate loops seamlessly
+  const marqueeLoop = [...marquee, ...marquee]
+
+  return (
+    <section id="skills" className="relative py-24 md:py-32 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-6 md:px-12">
+        {/* Section header */}
+        <header className="mb-14">
+          <p className="text-[11px] uppercase tracking-[0.25em] text-[#FF4400] mb-4">
+            Capabilities
+          </p>
+          <h2
+            data-reveal
+            className="display-font text-3xl md:text-5xl font-bold tracking-tight text-[var(--ink-dark)]"
+          >
+            Skills &amp; tech stack
+          </h2>
+        </header>
+
+        {/* 3x2 bento grid - six balanced categories, zero orphans */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-16">
+          {categories.map((category) => (
+            <div
+              key={category.title}
+              data-skill-card
+              className="rounded-2xl border border-[var(--hairline)] bg-[var(--surface-1)] p-6 transition-colors duration-300 hover:border-[#FF4400]/40"
+            >
+              {/* Glowing vermilion category header */}
+              <h3
+                className="display-font text-sm font-bold uppercase tracking-[0.2em] text-[#FF4400] mb-5"
+                style={{ textShadow: '0 0 18px rgba(255,68,0,0.45)' }}
+              >
+                {category.title}
+              </h3>
+
+              {/* Interactive hover pills */}
+              <div className="flex flex-wrap gap-2">
+                {category.skills.map((skill) => (
+                  <span
+                    key={skill}
+                    className="rounded-full border border-[var(--hairline)] px-3 py-1.5 text-xs text-[var(--ink-dark)]/80 cursor-default transition-all duration-300 hover:border-[#FF4400]/70 hover:text-[#FF4400] hover:-translate-y-0.5"
+                  >
+                    {skill}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Infinite tech marquee strip */}
+        <div
+          className="relative overflow-hidden rounded-2xl border border-[var(--hairline)] bg-[var(--surface-2)] py-5"
+          aria-hidden="true"
+        >
+          {/* Edge fades */}
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-[var(--surface-2)] to-transparent z-10" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[var(--surface-2)] to-transparent z-10" />
+
+          {/* Draggable wrapper - GSAP Draggable grabs this, CSS marquee animates the inner track */}
+          <div data-marquee-drag className="w-full">
+            <div className="marquee-track items-center">
+              {marqueeLoop.map((item, i) => (
+                <span key={`${item}-${i}`} className="flex items-center">
+                  <span className="display-font text-sm md:text-base font-bold uppercase tracking-[0.25em] text-[var(--ink-dark)]/70 px-6 whitespace-nowrap">
+                    {item}
+                  </span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#FF4400]/60 flex-shrink-0" />
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+===== src/sections/Statement.tsx =====
+/* src/sections/Statement.tsx - Editorial statement with word-by-word contrast reveal */
+import { useEffect, useRef } from 'react'
+
+export function Statement({ data }: { data: any }) {
+  const ref = useRef<HTMLDivElement>(null)
+
+  const text: string = data?.statement || data?.summary || ''
+  // Split on whitespace so words are never concatenated ("CreativeFrontend...")
+  const words = text.split(/\s+/).filter(Boolean)
+
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            el.classList.add('is-visible')
+            io.unobserve(entry.target)
+          }
+        })
+      },
+      { threshold: 0.35 }
+    )
+
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
+  return (
+    <section id="statement" className="relative py-24 md:py-32 overflow-hidden">
+      <div className="max-w-5xl mx-auto px-6 md:px-12">
+        {/* Kicker */}
+        <p className="text-[11px] uppercase tracking-[0.25em] text-[#FF4400] mb-10">
+          Statement
+        </p>
+
+        {/* Word-by-word reveal - flex + column gap guarantees spacing between words */}
+        <div
+          ref={ref}
+          className="statement-words flex flex-wrap display-font font-bold tracking-tight text-[var(--ink-dark)]"
+          style={{
+            fontSize: 'clamp(1.6rem, 3.2vw, 3rem)',
+            lineHeight: 1.25,
+            columnGap: '0.3em',
+            rowGap: '0.15em',
+          }}
+        >
+          {words.map((word, i) => (
+            <span
+              key={`${word}-${i}`}
+              className="reveal-word"
+              style={{ transitionDelay: `${i * 45}ms` }}
+            >
+              {word}
+            </span>
+          ))}
+        </div>
+
+        {/* Quote attribution */}
+        <div className="mt-14 pt-8 border-t border-[var(--hairline)] max-w-2xl">
+          <blockquote className="body-font italic text-lg md:text-xl leading-relaxed text-[var(--ink-dark)]/70">
+            “Every interaction should feel intentional, and every pixel should serve a purpose.”
+          </blockquote>
+          <p className="mt-4 text-[11px] uppercase tracking-[0.2em] text-[var(--muted-dark)]">
+            — {data?.fullName || 'Sourav Tripathi'}
+          </p>
+        </div>
+      </div>
+    </section>
+  )
+}
+===== src/three/HeroCanvas.tsx =====
+/* src/three/HeroCanvas.tsx - Living ferrofluid core: obsidian sphere + fresnel rim + gyro rings + ember halo */
+import { Canvas, useFrame } from '@react-three/fiber'
+import { useEffect, useMemo, useRef } from 'react'
+import * as THREE from 'three'
+
+/* ---------- Shared GLSL: Ashima 3D simplex noise ---------- */
+const SIMPLEX_NOISE = /* glsl */ `
+  vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+  vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
+  vec4 permute(vec4 x) { return mod289(((x * 34.0) + 1.0) * x); }
+  vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373474140159 * r; }
+
+  float snoise(vec3 v) {
+    const vec2 C = vec2(1.0 / 6.0, 1.0 / 3.0);
+    const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
+
+    vec3 i  = floor(v + dot(v, C.yyy));
+    vec3 x0 = v - i + dot(i, C.xxx);
+
+    vec3 g = step(x0.yzx, x0.xyz);
+    vec3 l = 1.0 - g;
+    vec3 i1 = min(g.xyz, l.zxy);
+    vec3 i2 = max(g.xyz, l.zxy);
+
+    vec3 x1 = x0 - i1 + C.xxx;
+    vec3 x2 = x0 - i2 + C.yyy;
+    vec3 x3 = x0 - D.yyy;
+
+    i = mod289(i);
+    vec4 p = permute(permute(permute(
+        i.z + vec4(0.0, i1.z, i2.z, 1.0))
+      + i.y + vec4(0.0, i1.y, i2.y, 1.0))
+      + i.x + vec4(0.0, i1.x, i2.x, 1.0));
+
+    float n_ = 0.142857142857;
+    vec3 ns = n_ * D.wyz - D.xzx;
+
+    vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
+
+    vec4 x_ = floor(j * ns.z);
+    vec4 y_ = floor(j - 7.0 * x_);
+
+    vec4 x = x_ * ns.x + ns.yyyy;
+    vec4 y = y_ * ns.x + ns.yyyy;
+    vec4 h = 1.0 - abs(x) - abs(y);
+
+    vec4 b0 = vec4(x.xy, y.xy);
+    vec4 b1 = vec4(x.zw, y.zw);
+
+    vec4 s0 = floor(b0) * 2.0 + 1.0;
+    vec4 s1 = floor(b1) * 2.0 + 1.0;
+    vec4 sh = -step(h, vec4(0.0));
+
+    vec4 a0 = b0.xzyw + s0.xzyw * sh.xxyy;
+    vec4 a1 = b1.xzyw + s1.xzyw * sh.zzww;
+
+    vec3 p0 = vec3(a0.xy, h.x);
+    vec3 p1 = vec3(a0.zw, h.y);
+    vec3 p2 = vec3(a1.xy, h.z);
+    vec3 p3 = vec3(a1.zw, h.w);
+
+    vec4 norm = taylorInvSqrt(vec4(dot(p0, p0), dot(p1, p1), dot(p2, p2), dot(p3, p3)));
+    p0 *= norm.x;
+    p1 *= norm.y;
+    p2 *= norm.z;
+    p3 *= norm.w;
+
+    vec4 m = max(0.6 - vec4(dot(x0, x0), dot(x1, x1), dot(x2, x2), dot(x3, x3)), 0.0);
+    m = m * m;
+    return 42.0 * dot(m * m, vec4(dot(p0, x0), dot(p1, x1), dot(p2, x2), dot(p3, x3)));
+  }
+`
+
+/* ---------- Ferrofluid sphere shaders ---------- */
+const FERRO_VERT = /* glsl */ `
+  uniform float uTime;
+  uniform vec2 uMouse;
+
+  varying vec3 vNormal;
+  varying vec3 vViewDir;
+  varying vec3 vWorldPos;
+  varying float vDisp;
+
+  ${SIMPLEX_NOISE}
+
+  // Layered trig + simplex wave field, plus a pointer-proximity ripple
+  float waveField(vec3 p, float t) {
+    float n = 0.0;
+    // Broader, slower waves (~45% lower frequency) - sleek liquid, not bumpy
+    n += snoise(p * 0.74 + vec3(0.0, 0.0, t * 0.22)) * 0.55;
+    n += snoise(p * 1.48 - vec3(t * 0.16, t * 0.10, 0.0)) * 0.28;
+    n += sin(p.y * 2.8 + t * 0.9) * sin(p.x * 2.2 - t * 0.7) * 0.07;
+
+    // pointer proximity ripple: liquid reacts near the cursor
+    vec2 m = uMouse * 1.5;
+    float prox = smoothstep(1.5, 0.15, length(p.xy - m));
+    n += prox * 0.14 * sin(t * 2.6 + p.z * 2.8);
+    return n;
+  }
+
+  void main() {
+    float t = uTime;
+    vec3 n = normalize(normal);
+    float d0 = waveField(position, t) * 0.12;
+
+    // Finite-difference normal recomputation on the displaced surface
+    vec3 up = abs(n.y) < 0.99 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+    vec3 tangent = normalize(cross(n, up));
+    vec3 bitangent = normalize(cross(n, tangent));
+    float eps = 0.09;
+    float dT = waveField(position + tangent * eps, t) * 0.12;
+    float dB = waveField(position + bitangent * eps, t) * 0.12;
+
+    vec3 displaced = position + n * d0;
+    vec3 pT = position + tangent * eps + n * dT;
+    vec3 pB = position + bitangent * eps + n * dB;
+    vec3 fdNormal = normalize(cross(pT - displaced, pB - displaced));
+    if (dot(fdNormal, n) < 0.0) fdNormal = -fdNormal;
+
+    vec4 worldPos = modelMatrix * vec4(displaced, 1.0);
+    vWorldPos = worldPos.xyz;
+    vNormal = normalize(mat3(modelMatrix) * fdNormal);
+    vViewDir = normalize(cameraPosition - worldPos.xyz);
+    vDisp = d0;
+    gl_Position = projectionMatrix * viewMatrix * worldPos;
+  }
+`
+
+const FERRO_FRAG = /* glsl */ `
+  uniform float uTime;
+  uniform vec2 uMouse;
+
+  varying vec3 vNormal;
+  varying vec3 vViewDir;
+  varying vec3 vWorldPos;
+  varying float vDisp;
+
+  float hash(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+  }
+
+  void main() {
+    vec3 N = normalize(vNormal);
+    vec3 V = normalize(vViewDir);
+
+    float fres = pow(1.0 - max(dot(N, V), 0.0), 3.4);
+    float fresHot = pow(1.0 - max(dot(N, V), 0.0), 6.0);
+
+    vec3 obsidian = vec3(0.024, 0.024, 0.031);  // #060608 - deep clean obsidian, no muddy brown
+    vec3 vermilion = vec3(1.0, 0.267, 0.0);     // #FF4400
+    vec3 amber = vec3(1.0, 0.604, 0.322);       // #FF9A52
+
+    // Key light for shape readability
+    vec3 L1 = normalize(vec3(0.6, 0.8, 0.5));
+    float diff = max(dot(N, L1), 0.0);
+    vec3 col = obsidian * (0.55 + 0.45 * diff);
+
+    // Fresnel rim: vermilion -> hot amber edge highlight
+    col = mix(col, vermilion, fres * 0.85);
+    col = mix(col, amber, fresHot * 0.9);
+
+    // Specular highlight drifting with the pointer
+    vec3 L2 = normalize(vec3(uMouse.x * 1.4 + 0.2, uMouse.y * 1.4 + 0.4, 0.9));
+    vec3 H = normalize(L2 + V);
+    float spec = pow(max(dot(N, H), 0.0), 64.0);
+    col += amber * spec * 0.55;
+
+    // Crest glow where the surface bulges toward the viewer - tight + faint, no tan blotches
+    float crest = smoothstep(0.05, 0.12, vDisp);
+    col += vermilion * crest * 0.18;
+
+    // Delicate iridescence at grazing angles - cinematic, never plasticky
+    float irid = sin(fres * 12.0 + uTime * 0.4) * 0.5 + 0.5;
+    col += vec3(0.05, 0.02, 0.08) * irid * fres;
+
+    // Film grain
+    float grain = hash(vWorldPos.xy * 320.0 + fract(uTime) * 91.0) - 0.5;
+    col += grain * 0.035;
+
+    gl_FragColor = vec4(col, 1.0);
+  }
+`
+
+/* ---------- Soft ambient halo behind the sphere ---------- */
+const HALO_VERT = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`
+
+const HALO_FRAG = /* glsl */ `
+  uniform float uTime;
+  varying vec2 vUv;
+  void main() {
+    vec2 p = vUv - 0.5;
+    float d = length(p) * 2.0;
+    float breathe = 0.95 + 0.05 * sin(uTime * 0.7);
+    float dd = clamp(d / breathe, 0.0, 1.0);
+    float alpha = pow(1.0 - smoothstep(0.0, 1.0, dd), 2.2) * 0.32;
+    vec3 col = mix(vec3(1.0, 0.267, 0.0), vec3(0.8, 0.122, 0.0), dd);
+    gl_FragColor = vec4(col, alpha);
+  }
+`
+
+/* ---------- Orbiting ember particles ---------- */
+const EMBER_VERT = /* glsl */ `
+  uniform float uTime;
+  attribute float aSeed;
+  attribute float aSize;
+  attribute float aMix;
+
+  varying float vMix;
+  varying float vTwinkle;
+
+  void main() {
+    vMix = aMix;
+    vTwinkle = 0.55 + 0.45 * sin(uTime * (0.8 + aSeed * 0.02) + aSeed * 12.9);
+
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    // Delicate pinpoints: crisp stardust, never giant fuzzy circles
+    float size = aSize * (7.0 / -mv.z);
+    gl_PointSize = clamp(size, 1.2, 4.8);
+    gl_Position = projectionMatrix * mv;
+  }
+`
+
+const EMBER_FRAG = /* glsl */ `
+  varying float vMix;
+  varying float vTwinkle;
+  void main() {
+    float d = length(gl_PointCoord - 0.5);
+    // Tight falloff, alpha range 0.22 - 0.62 - faint twinkle, not bokeh
+    float alpha = smoothstep(0.5, 0.2, d) * (0.22 + vTwinkle * 0.4);
+    vec3 col = mix(vec3(0.918, 0.898, 0.882), vec3(1.0, 0.267, 0.0), vMix);
+    vec3 ember = mix(col, vec3(1.0), vTwinkle * 0.15);
+    gl_FragColor = vec4(ember, alpha);
+  }
+`
+
+function FerrofluidScene() {
+  const tiltRef = useRef<THREE.Group>(null!)
+  const innerRingRef = useRef<THREE.Mesh>(null!)
+  const outerRingRef = useRef<THREE.Mesh>(null!)
+  const embersRef = useRef<THREE.Points>(null!)
+
+  // Pointer tracking: target (window listener) + smoothly lerped (per frame)
+  const pointerTarget = useRef({ x: 0, y: 0 })
+  const pointerSmooth = useRef({ x: 0, y: 0 })
+
+  useEffect(() => {
+    const onMove = (e: PointerEvent) => {
+      pointerTarget.current.x = (e.clientX / window.innerWidth) * 2 - 1
+      pointerTarget.current.y = -(e.clientY / window.innerHeight) * 2 + 1
+    }
+    window.addEventListener('pointermove', onMove, { passive: true })
+    return () => window.removeEventListener('pointermove', onMove)
+  }, [])
+
+  const ferroUniforms = useMemo(
+    () => ({ uTime: { value: 0 }, uMouse: { value: new THREE.Vector2(0, 0) } }),
+    []
+  )
+  const haloUniforms = useMemo(() => ({ uTime: { value: 0 } }), [])
+  const emberUniforms = useMemo(() => ({ uTime: { value: 0 } }), [])
+
+  // 450 embers in a tilted elliptical shell, radius 1.45 - 2.25
+  const emberGeometry = useMemo(() => {
+    const count = 450
+    const positions = new Float32Array(count * 3)
+    const seeds = new Float32Array(count)
+    const sizes = new Float32Array(count)
+    const mixes = new Float32Array(count)
+
+    for (let i = 0; i < count; i++) {
+      const r = 1.45 + Math.random() * 0.8
+      const theta = Math.random() * Math.PI * 2
+      const lift = (Math.random() - 0.5) * 0.5 * (r / 2.25)
+      positions[i * 3] = Math.cos(theta) * r
+      positions[i * 3 + 1] = lift
+      positions[i * 3 + 2] = Math.sin(theta) * r
+      seeds[i] = Math.random() * 100
+      sizes[i] = 1.2 + Math.random() * 2.6
+      // 30% vermilion embers, 70% warm ivory
+      mixes[i] = Math.random() < 0.3 ? 0.65 + Math.random() * 0.35 : Math.random() * 0.25
+    }
+
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+    g.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1))
+    g.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1))
+    g.setAttribute('aMix', new THREE.BufferAttribute(mixes, 1))
+    return g
+  }, [])
+
+  useFrame((state, delta) => {
+    const t = state.clock.elapsedTime
+
+    ferroUniforms.uTime.value = t
+    haloUniforms.uTime.value = t
+    emberUniforms.uTime.value = t
+
+    // Smooth pointer lerp every frame
+    pointerSmooth.current.x += (pointerTarget.current.x - pointerSmooth.current.x) * 0.06
+    pointerSmooth.current.y += (pointerTarget.current.y - pointerSmooth.current.y) * 0.06
+    ferroUniforms.uMouse.value.set(pointerSmooth.current.x, pointerSmooth.current.y)
+
+    // Gentle sphere/rig tilt following the pointer
+    if (tiltRef.current) {
+      tiltRef.current.rotation.y += (pointerSmooth.current.x * 0.35 - tiltRef.current.rotation.y) * 0.05
+      tiltRef.current.rotation.x += (-pointerSmooth.current.y * 0.25 - tiltRef.current.rotation.x) * 0.05
+    }
+
+    // Inner ring: gentle tilt drift, slow spin
+    if (innerRingRef.current) {
+      innerRingRef.current.rotation.z += delta * 0.12
+      innerRingRef.current.rotation.x = 1.15 + Math.sin(t * 0.3) * 0.12
+      innerRingRef.current.rotation.y += delta * 0.05
+    }
+
+    // Outer ring: counter-rotating hairline
+    if (outerRingRef.current) {
+      outerRingRef.current.rotation.z -= delta * 0.08
+      outerRingRef.current.rotation.y = -0.4 + Math.cos(t * 0.22) * 0.1
+    }
+
+    // Slow orbital drift of the ember halo
+    if (embersRef.current) {
+      embersRef.current.rotation.y += delta * 0.045
+    }
+  })
+
+  // Explicit GPU cleanup for every geometry and material on unmount
+  useEffect(() => {
+    const group = tiltRef.current
+    return () => {
+      if (!group) return
+      group.traverse((obj) => {
+        const anyObj = obj as unknown as {
+          geometry?: THREE.BufferGeometry
+          material?: THREE.Material | THREE.Material[]
+        }
+        anyObj.geometry?.dispose()
+        const mat = anyObj.material
+        if (Array.isArray(mat)) mat.forEach((m) => m.dispose())
+        else mat?.dispose()
+      })
+      emberGeometry.dispose()
+    }
+  }, [emberGeometry])
+
+  return (
+    <group ref={tiltRef} position={[0, 0.22, 0]}>
+      {/* Soft ambient radial glow halo - blends into #0A0A0A, no hard sticker */}
+      <mesh position={[0, 0, -1.4]}>
+        <circleGeometry args={[2.7, 64]} />
+        <shaderMaterial
+          vertexShader={HALO_VERT}
+          fragmentShader={HALO_FRAG}
+          uniforms={haloUniforms}
+          transparent
+          depthWrite={false}
+        />
+      </mesh>
+
+      {/* Sculpted ferrofluid sphere */}
+      <mesh>
+        <icosahedronGeometry args={[1.12, 64]} />
+        <shaderMaterial
+          vertexShader={FERRO_VERT}
+          fragmentShader={FERRO_FRAG}
+          uniforms={ferroUniforms}
+        />
+      </mesh>
+
+      {/* Ultra-crisp gyroscopic hairline rings - safely inside the viewport frustum */}
+      <mesh ref={innerRingRef} rotation={[1.15, 0, 0]}>
+        <torusGeometry args={[1.42, 0.003, 8, 160]} />
+        <meshBasicMaterial color="#FF4400" transparent opacity={0.42} depthWrite={false} />
+      </mesh>
+      <mesh ref={outerRingRef} rotation={[-0.4, 0, 0]}>
+        <torusGeometry args={[1.68, 0.0025, 8, 180]} />
+        <meshBasicMaterial color="#7C93A0" transparent opacity={0.22} depthWrite={false} />
+      </mesh>
+
+      {/* Orbiting ember particle halo */}
+      <points
+        ref={embersRef}
+        geometry={emberGeometry}
+        rotation={[0.42, 0, 0.16]}
+      >
+        <shaderMaterial
+          vertexShader={EMBER_VERT}
+          fragmentShader={EMBER_FRAG}
+          uniforms={emberUniforms}
+          transparent
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+        />
+      </points>
+    </group>
+  )
+}
+
+export function HeroCanvas() {
+  return (
+    <Canvas
+      className="w-full h-full"
+      dpr={[1, 2]}
+      camera={{ position: [0, 0, 5.2], fov: 42 }}
+      gl={{ antialias: true, alpha: true }}
+      style={{ pointerEvents: 'none' }}
+    >
+      <FerrofluidScene />
+    </Canvas>
+  )
+}

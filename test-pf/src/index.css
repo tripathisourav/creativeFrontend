@@ -1,0 +1,248 @@
+/* src/index.css - Design System for Awwwards-Level Personal Portfolio */
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+@import "tailwindcss";
+
+/* ============ COLOR TOKENS ============ */
+
+/* Dark Mode (Hero / Portal / Contact - Reference 3 DNA) */
+:root[data-theme='dark'] {
+  --bg-dark: #0A0A0A;          /* deep obsidian, never flat pure black */
+  --surface-dark: #141414;
+  --ink-dark: #EAE5E1;         /* warm editorial off-white */
+  --muted-dark: #8C8681;
+  --accent: #FF4400;           /* electric vermilion/orange dot */
+  --status-green: #22C55E;     /* pulsing availability dot */
+  --hairline: rgba(234, 229, 225, 0.15); /* theme-aware hairline border */
+  --surface-1: #0F0F10;        /* alternating section surface */
+  --surface-2: #141414;        /* deeper alternating section surface */
+}
+
+/* Light Mode (Selected Projects / Archive / Craft - References 1 & 2 DNA) */
+:root[data-theme='light'] {
+  --bg-light: #F1F2EE;         /* warm architectural paper */
+  --surface-light: #E6E7E1;
+  --ink-light: #161616;
+  --muted-light: #5E5F5A;
+  --wireframe-slate: #7C93A0;  /* subtle technical blue-grey */
+  --hairline: rgba(22, 22, 22, 0.15);
+  --surface-1: #EAEBE5;
+  --surface-2: #E2E3DC;
+
+  /* Aliases so EVERY section referencing the core tokens flips cleanly
+     between dark obsidian and light paper when the theme toggles */
+  --bg-dark: #F1F2EE;
+  --ink-dark: #161616;
+  --muted-dark: #5E5F5A;
+}
+
+/* ============ BASE POLARITY (html / body) ============ */
+/* CRITICAL: backgrounds must live on html AND body, scoped to the
+   data-theme attribute on <html>, or the page renders flat white. */
+
+html,
+body {
+  overflow-x: hidden;
+  min-height: 100%;
+}
+
+html[data-theme='dark'],
+html[data-theme='dark'] body {
+  background-color: #0A0A0A;
+  color: #EAE5E1;
+}
+
+html[data-theme='light'],
+html[data-theme='light'] body {
+  background-color: #F1F2EE;
+  color: #161616;
+}
+
+body {
+  transition: background-color 0.5s ease, color 0.5s ease;
+}
+
+/* ============ TEXTURE / FILM GRAIN ============ */
+html[data-theme='dark'] {
+  background-image:
+    radial-gradient(at 50% 0%, rgba(255, 255, 255, 0.03) 0%, transparent 50%),
+    radial-gradient(at 50% 100%, rgba(0, 0, 0, 0.02) 0%, transparent 50%);
+  background-attachment: fixed;
+  background-size: cover;
+}
+
+html[data-theme='light'] {
+  background-image:
+    radial-gradient(at 50% 0%, rgba(255, 255, 255, 0.6) 0%, transparent 50%),
+    radial-gradient(at 50% 100%, rgba(0, 0, 0, 0.02) 0%, transparent 50%);
+  background-attachment: fixed;
+  background-size: cover;
+}
+
+/* Reduced motion fallback */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    background-attachment: scroll;
+  }
+}
+
+/* ============ TYPOGRAPHY ============ */
+
+/* Display font - sharp neo-grotesque */
+.display-font {
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+/* Body sans */
+.body-font {
+  font-family: 'Inter', sans-serif;
+}
+
+/* Technical monospace */
+.monospace-font {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* CRITICAL FIX: Prevent mid-word broken typography */
+.display-word {
+  word-break: keep-all;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+/* Fluid sizing with clamp() */
+.heading-large {
+  font-size: clamp(5rem, 12vw, 10rem);
+  line-height: 1.1;
+}
+
+.heading-medium {
+  font-size: clamp(3rem, 8vw, 5rem);
+  line-height: 1.2;
+}
+
+.heading-small {
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  line-height: 1.3;
+}
+
+/* ============ SCRIM FOR TEXT OVER RENDERS ============ */
+.text-with-scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.4) 50%,
+    rgba(0, 0, 0, 0.6) 100%
+  );
+}
+
+/* ============ CUSTOM SCROLLBAR ============ */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--muted-dark, #8C8681);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--accent, #FF4400);
+}
+
+/* ============ LIGHT MODE SCROLLBAR ============ */
+[data-theme='light'] ::-webkit-scrollbar-thumb {
+  background-color: var(--muted-light);
+}
+
+[data-theme='light'] ::-webkit-scrollbar-thumb:hover {
+  background-color: var(--wireframe-slate);
+}
+
+/* ============ CUSTOM CURSOR (will be overridden by JS) ============ */
+.magnetic-cursor {
+  width: 20px;
+  height: 20px;
+  background: var(--accent, #FF4400);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  mix-blend-mode: difference;
+  transition: width 0.2s ease, height 0.2s ease;
+}
+
+/* Expanded state */
+.magnetic-cursor.expanded {
+  width: 40px;
+  height: 40px;
+}
+
+/* ============ STATEMENT WORD REVEAL ============ */
+.statement-words .reveal-word {
+  opacity: 0.12;
+  transition: opacity 0.6s ease;
+}
+
+.statement-words.is-visible .reveal-word {
+  opacity: 1;
+}
+
+/* ============ TECH MARQUEE ============ */
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 28s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+
+  .statement-words .reveal-word {
+    opacity: 1;
+    transition: none;
+  }
+}
+
+/* ============ FOCUS STATES ============ */
+*:focus-visible {
+  outline: 2px solid var(--accent, #FF4400);
+  outline-offset: 2px;
+}
+
+/* ============ REDUCED MOTION ============ */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ============ PRINT STYLE OVERRIDES ============ */
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
