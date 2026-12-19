@@ -2,16 +2,18 @@
 import { useMemo, useState } from 'react'
 import { ProjectDrawer } from '@components/ProjectDrawer'
 import { TiltGlowCard } from '@components/TiltGlowCard'
-import type { Project } from '@data/portfolio'
+import { SectionHeader } from '@components/SectionHeader'
+import { NebulaGlow } from '@components/NebulaGlow'
+import type { PortfolioData, Project } from '@data/portfolio'
 
 const TABS = ['All', '3D / Creative', 'Full-Stack', 'AI / ML', 'DevOps'] as const
 type Tab = (typeof TABS)[number]
 
-export function SelectedProjects({ data }: { data: any }) {
+export function SelectedProjects({ data }: { data: PortfolioData }) {
   const [activeTab, setActiveTab] = useState<Tab>('All')
   const [selected, setSelected] = useState<Project | null>(null)
 
-  const projects: Project[] = data?.projects || []
+  const projects: Project[] = data.projects
 
   const filtered = useMemo(
     () =>
@@ -24,34 +26,24 @@ export function SelectedProjects({ data }: { data: any }) {
   return (
     <section
       id="work"
-      className="relative py-24 md:py-32 overflow-hidden bg-[#040712]/90 border-y border-white/10"
+      className="relative py-24 md:py-32 overflow-hidden bg-[var(--surface-1)] border-y border-[var(--hairline)]"
     >
       {/* Subtle ambient nebula glow behind the section */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-40 left-1/2 -translate-x-1/2 h-[520px] w-[960px] rounded-full blur-[140px] opacity-30"
-        style={{
-          background:
-            'radial-gradient(ellipse at center, rgba(0,212,170,0.28) 0%, rgba(123,47,190,0.22) 45%, rgba(255,0,110,0.16) 75%, transparent 100%)',
-        }}
+      <NebulaGlow
+        className="-top-40 left-1/2 -translate-x-1/2 h-[520px] w-[960px] opacity-30"
+        gradient="radial-gradient(ellipse at center, rgba(0,212,170,0.28) 0%, rgba(123,47,190,0.22) 45%, rgba(255,0,110,0.16) 75%, transparent 100%)"
+        blur={140}
       />
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-12">
         {/* Section header */}
-        <header className="mb-14">
-          <p
-            className="text-[11px] uppercase tracking-[0.28em] text-[#00D4AA] mb-4"
-            style={{ fontFamily: 'var(--font-mono)' }}
-          >
-            Selected Work
-          </p>
+        <SectionHeader
+          eyebrow="Selected Work"
+          headerClassName="mb-14"
+        >
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-            <h2
-              data-reveal
-              className="display-font text-3xl md:text-5xl font-bold tracking-tight text-white"
-            >
-              Projects that{' '}
-              <span className="text-cathedral">shipped</span>
+            <h2 data-reveal className="section-title">
+              Projects that <span className="text-cathedral">shipped</span>
             </h2>
 
             {/* Glowing filter tabs */}
@@ -71,7 +63,7 @@ export function SelectedProjects({ data }: { data: any }) {
                     className={`rounded-full px-4 py-2 text-[11px] uppercase tracking-[0.15em] border transition-all duration-300 cursor-pointer ${
                       isActive
                         ? 'border-transparent text-white font-medium shadow-[0_0_24px_rgba(0,212,170,0.35),0_0_38px_rgba(255,0,110,0.2)]'
-                        : 'border-white/10 bg-white/[0.03] text-white/65 hover:border-[#00D4AA]/55 hover:text-[#00D4AA]'
+                        : 'border-[var(--hairline)] bg-[var(--wash)] text-[var(--ink-soft)] hover:border-[#00D4AA]/55 hover:text-[#00D4AA]'
                     }`}
                     style={
                       isActive
@@ -88,7 +80,7 @@ export function SelectedProjects({ data }: { data: any }) {
               })}
             </div>
           </div>
-        </header>
+        </SectionHeader>
 
         {/* 3D Holographic Tilt Project Cards */}
         <div className="flex flex-col gap-9">
@@ -146,18 +138,16 @@ export function SelectedProjects({ data }: { data: any }) {
                     {/* Category + year */}
                     <div className="flex flex-wrap items-center gap-3 mb-3">
                       <span
-                        className="rounded-full border px-3 py-1 text-[10px] uppercase tracking-[0.2em] backdrop-blur-md bg-black/30"
+                        className="rounded-full border px-3 py-1 text-[10px] uppercase tracking-[0.2em] backdrop-blur-md bg-black/30 font-mono-hud"
                         style={{
                           borderColor: `${project.accent}77`,
                           color: project.accent,
-                          fontFamily: 'var(--font-mono)',
                         }}
                       >
                         {project.category}
                       </span>
                       <span
-                        className="text-[10px] uppercase tracking-[0.22em] text-white/50"
-                        style={{ fontFamily: 'var(--font-mono)' }}
+                        className="text-[10px] uppercase tracking-[0.22em] text-[var(--ink-faint)] font-mono-hud"
                       >
                         {project.year}
                       </span>
@@ -183,8 +173,7 @@ export function SelectedProjects({ data }: { data: any }) {
                         {project.metric}
                       </span>
                       <span
-                        className="text-[10px] uppercase tracking-[0.2em] text-white/50"
-                        style={{ fontFamily: 'var(--font-mono)' }}
+                        className="text-[10px] uppercase tracking-[0.2em] text-[var(--ink-faint)] font-mono-hud"
                       >
                         {project.metricLabel}
                       </span>
@@ -197,8 +186,7 @@ export function SelectedProjects({ data }: { data: any }) {
                     className="hidden lg:block w-64 shrink-0 rounded-xl border border-white/15 bg-[#040814]/65 backdrop-blur-xl p-4 shadow-[0_12px_40px_rgba(0,0,0,0.45)] transition-all duration-500 group-hover:-translate-y-2 group-hover:border-[#00D4AA]/45"
                   >
                     <p
-                      className="text-[10px] uppercase tracking-[0.22em] text-white/45 mb-3"
-                      style={{ fontFamily: 'var(--font-mono)' }}
+                      className="text-[10px] uppercase tracking-[0.22em] text-white/45 mb-3 font-mono-hud"
                     >
                       Technical Preview
                     </p>
@@ -218,8 +206,7 @@ export function SelectedProjects({ data }: { data: any }) {
                       )}
                     </div>
                     <p
-                      className="text-[10px] uppercase tracking-[0.18em] text-[#00D4AA] flex items-center gap-1.5"
-                      style={{ fontFamily: 'var(--font-mono)' }}
+                      className="text-[10px] uppercase tracking-[0.18em] text-[#00D4AA] flex items-center gap-1.5 font-mono-hud"
                     >
                       View case study
                       <span className="inline-block transition-transform duration-300 group-hover:translate-x-1">
@@ -235,7 +222,7 @@ export function SelectedProjects({ data }: { data: any }) {
 
         {/* Empty-filter safeguard */}
         {filtered.length === 0 && (
-          <p className="text-center text-white/50 py-16">
+          <p className="text-center text-[var(--ink-faint)] py-16">
             No projects in this category yet.
           </p>
         )}

@@ -324,4 +324,3 @@ export function SpaceTrail() {
   );
 }
 
-export default SpaceTrail;

@@ -68,4 +68,3 @@ export function TiltGlowCard({
   );
 }
 
-export default TiltGlowCard;

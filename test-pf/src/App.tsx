@@ -13,7 +13,7 @@ import { portfolioData } from './data/portfolio'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { SpaceTrail } from './components/SpaceTrail'
 import { Preloader } from './components/Preloader'
-import { DepthHUD } from './components/DepthHUD.tsx'
+import { DepthHUD } from './components/DepthHUD'
 
 function App() {
   const { theme, setTheme } = useTheme()

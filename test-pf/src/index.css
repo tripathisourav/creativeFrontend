@@ -1,40 +1,36 @@
 @import "tailwindcss";
 
+/* ==========================================================================
+   THEME TOKENS — single source of truth for light & dark.
+   One mechanism: `data-theme="dark" | "light"` on <html> (set by useTheme).
+   ========================================================================== */
+
 :root {
-  /* Core Celestial Cathedral Palette (Dark Default) */
-  --void-bg: #020308;
-  --void-deep: #03060d;
-  --void-surface: rgba(8, 12, 24, 0.72);
-  --void-surface-hover: rgba(14, 20, 38, 0.86);
-  --surface-1: #070b16;
-  --surface-2: rgba(10, 15, 30, 0.72);
+  color-scheme: dark;
 
-  /* Accent Spectrum */
-  --cathedral-cyan: #00d4aa;
-  --cathedral-magenta: #ff006e;
-  --cathedral-violet: #7b2fbe;
-  --cathedral-gold: #ffd700;
-  --cathedral-rust: #d2691e;
-  --cathedral-teal: #008b8b;
-  --star-white: #f5f7ff;
-  --star-lavender: #d8d4f2;
-  --star-muted: #8a9bb8;
+  /* Surfaces */
+  --bg: #020308;                      /* page / primary section */
+  --surface-1: #040712;               /* raised sections (work, experience, about) */
+  --surface-2: #070b16;               /* raised panels / marquee strip */
+  --wash: rgba(255, 255, 255, 0.04);  /* subtle hover chip fill */
+  --card-bg: rgba(10, 15, 30, 0.72);  /* cosmic-card top gradient stop */
 
-  /* Semantic Aliases */
-  --bg: var(--void-bg);
-  --bg-dark: var(--void-bg);
-  --bg-surface: var(--void-surface);
-  --ink: var(--star-white);
-  --ink-dark: var(--star-white);
-  --ink-muted: var(--star-muted);
-  --muted-dark: var(--star-muted);
-  --hairline: rgba(255, 255, 255, 0.09);
-  --accent: var(--cathedral-cyan);
-  --accent-secondary: var(--cathedral-magenta);
-  --accent-tertiary: var(--cathedral-violet);
-  --accent-gold: var(--cathedral-gold);
-  --border-subtle: rgba(0, 212, 170, 0.14);
-  --border-strong: rgba(255, 0, 110, 0.28);
+  /* Text */
+  --ink: #f5f7ff;
+  --ink-soft: rgba(245, 247, 255, 0.8);
+  --ink-faint: rgba(245, 247, 255, 0.5);
+  --ink-muted: #8a9bb8;
+  --ink-bright: rgba(245, 247, 255, 0.9);
+
+  /* Borders */
+  --hairline: rgba(255, 255, 255, 0.1);
+  --hairline-strong: rgba(255, 255, 255, 0.15);
+
+  /* Accents (identical in both themes — the glow language never flips) */
+  --accent: #00d4aa;
+  --accent-secondary: #ff006e;
+  --accent-tertiary: #7b2fbe;
+  --accent-gold: #ffd700;
 
   /* Typography */
   --font-display: "Space Grotesk", "Inter", system-ui, -apple-system, sans-serif;
@@ -54,15 +50,106 @@
     #d2691e 45%,
     #ff006e 100%
   );
-  --gradient-starlight: linear-gradient(
-    135deg,
-    #ffffff 0%,
-    #00d4aa 45%,
-    #ff006e 100%
+
+  /* ----- Navbar ----- */
+  --nav-bg: rgba(2, 3, 8, 0.35);
+  --nav-blur: 12px;
+  --nav-hairline: rgba(255, 255, 255, 0.06);
+  --nav-pill-bg: rgba(4, 8, 20, 0.65);
+  --nav-pill-ink: rgba(216, 212, 242, 0.85);
+  --nav-pill-border: rgba(0, 212, 170, 0.25);
+  --nav-ctrl-border: rgba(255, 255, 255, 0.15);
+  --nav-ctrl-ink: rgba(245, 247, 255, 0.75);
+
+  /* ----- Fullscreen menu ----- */
+  --menu-bg: rgba(2, 3, 8, 0.95);
+  --menu-cta-bg: rgba(4, 8, 20, 0.8);
+  --menu-cta-border: rgba(0, 212, 170, 0.35);
+
+  /* ----- Hero (home) ----- */
+  --hero-scrim: radial-gradient(
+    circle at 50% 48%,
+    transparent 32%,
+    rgba(2, 3, 8, 0.56) 100%
   );
+  --hero-shadow:
+    0 4px 24px rgba(0, 0, 0, 0.65),
+    0 4px 28px rgba(0, 0, 0, 0.85),
+    0 0 12px rgba(0, 0, 0, 0.6);
+  --hero-pill-bg: rgba(4, 8, 20, 0.65);
+  --hero-pill-ink: rgba(216, 212, 242, 0.9);
+  --hero-pill-border: rgba(0, 212, 170, 0.3);
+  --hero-cue: rgba(216, 212, 242, 0.55);
+
+  /* ----- Floating chrome ----- */
+  --hud-ink: rgba(245, 247, 255, 0.55);
+  --dialog-bg: rgba(6, 10, 22, 0.95);
+  --dialog-banner-ink: rgba(255, 255, 255, 0.2);
+
+  /* Back-compat aliases (kept while references migrate) */
+  --bg-dark: var(--bg);
+  --ink-dark: var(--ink);
+  --muted-dark: var(--ink-muted);
 }
 
-/* Base Reset — safe for Tailwind v4 */
+/* Light theme — Daylight Observatory / Starlight Editorial White.
+   Keeps #home 3D nebula "Daylight Observatory": frosted white universe with a
+   luminous invert of the deep-space canvas and crisp dark ink typography. */
+html[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #f4f6fb;
+  --surface-1: #eceff7;
+  --surface-2: #ffffff;
+  --wash: rgba(10, 15, 31, 0.04);
+  --card-bg: #ffffff;
+
+  --ink: #0a0f1f;
+  --ink-soft: #0f172a;
+  --ink-faint: #0f172a;
+  --ink-muted: #8a9bb8;
+  --ink-bright: #0a0f1f;
+
+  --hairline: rgba(10, 15, 31, 0.09);
+  --hairline-strong: rgba(10, 15, 31, 0.16);
+
+  --nav-bg: rgba(255, 255, 255, 0.72);
+  --nav-blur: 18px;
+  --nav-hairline: rgba(10, 15, 31, 0.08);
+  --nav-pill-bg: rgba(255, 255, 255, 0.88);
+  --nav-pill-ink: #1e293b;
+  --nav-pill-border: rgba(0, 156, 126, 0.35);
+  --nav-ctrl-border: rgba(10, 15, 31, 0.16);
+  --nav-ctrl-ink: #0a0f1f;
+
+  --menu-bg: rgba(244, 246, 251, 0.96);
+
+  --hero-scrim: radial-gradient(
+    circle at 50% 48%,
+    transparent 38%,
+    rgba(244, 246, 251, 0.55) 100%
+  );
+  --hero-shadow:
+    0 2px 18px rgba(255, 255, 255, 0.85),
+    0 2px 20px rgba(255, 255, 255, 0.9);
+  --hero-pill-bg: rgba(255, 255, 255, 0.78);
+  --hero-pill-ink: #0a0f1f;
+  --hero-pill-border: rgba(0, 156, 126, 0.35);
+  --hero-cue: #334155;
+
+  --hud-ink: #334155;
+  --dialog-bg: rgba(255, 255, 255, 0.98);
+  --dialog-banner-ink: #0f172a;
+
+  --bg-dark: var(--bg);
+  --ink-dark: #0a0f1f;
+  --muted-dark: #475569;
+}
+
+/* ==========================================================================
+   BASE
+   ========================================================================== */
+
 *,
 *::before,
 *::after {
@@ -70,21 +157,20 @@
 }
 
 html {
-  background-color: var(--void-bg);
-  color: var(--star-white);
+  background-color: var(--bg);
+  color: var(--ink);
   font-family: var(--font-body);
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  color-scheme: dark;
 }
 
 body {
   margin: 0;
   padding: 0;
   min-height: 100vh;
-  background-color: var(--void-bg);
-  color: var(--star-white);
+  background-color: var(--bg);
+  color: var(--ink);
   overflow-x: hidden;
 }
 
@@ -99,7 +185,7 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--void-bg);
+  background: var(--bg);
 }
 
 ::-webkit-scrollbar-thumb {
@@ -107,13 +193,53 @@ body {
   border-radius: 999px;
 }
 
-/* Hero Readability — zero hard rectangular box */
-.hero-text-scrim {
-  background: transparent;
-  text-shadow: 0 4px 28px rgba(0, 0, 0, 0.85), 0 0 12px rgba(0, 0, 0, 0.6);
+/* ==========================================================================
+   TYPOGRAPHY UTILITIES
+   ========================================================================== */
+
+.display-font {
+  font-family: var(--font-display);
 }
 
-/* Celestial Gradient Text Utilities */
+.body-font {
+  font-family: var(--font-body);
+}
+
+/* Shared HUD / eyebrow mono font — replaces ~30 inline fontFamily styles */
+.font-mono-hud {
+  font-family: var(--font-mono);
+}
+
+/* Reusable section eyebrow label */
+.section-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+  color: var(--accent);
+}
+
+/* Reusable section heading (h2) */
+.section-title {
+  font-family: var(--font-display);
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+
+@media (min-width: 48rem) {
+  .section-title {
+    font-size: 3rem;
+    line-height: 1;
+  }
+}
+
+/* ==========================================================================
+   GRADIENT TEXT
+   ========================================================================== */
+
 .text-cathedral {
   background: var(--gradient-cathedral);
   -webkit-background-clip: text;
@@ -123,13 +249,6 @@ body {
 
 .text-cathedral-warm {
   background: var(--gradient-cathedral-warm);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.text-starlight {
-  background: var(--gradient-starlight);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -151,15 +270,28 @@ body {
   animation: cathedral-shimmer 7s linear infinite;
 }
 
-/* Cosmic Glass Card Surface */
+@keyframes cathedral-shimmer {
+  0% {
+    background-position: 0% center;
+  }
+  100% {
+    background-position: 260% center;
+  }
+}
+
+/* ==========================================================================
+   COSMIC SURFACES
+   ========================================================================== */
+
+/* Glass card (used by TiltGlowCard / ProjectDrawer panels) */
 .cosmic-card {
   position: relative;
   background: linear-gradient(
     145deg,
-    rgba(10, 15, 30, 0.72) 0%,
+    var(--card-bg) 0%,
     rgba(6, 9, 20, 0.56) 100%
   );
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--hairline);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   transition:
@@ -180,6 +312,9 @@ body {
     rgba(123, 47, 190, 0.14) 45%,
     rgba(255, 0, 110, 0.32)
   );
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
@@ -202,42 +337,7 @@ body {
   opacity: 1;
 }
 
-/* Soft Glow Pill */
-.cosmic-pill {
-  background: rgba(8, 12, 24, 0.65);
-  border: 1px solid rgba(0, 212, 170, 0.24);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 0 24px rgba(0, 212, 170, 0.08);
-  transition:
-    border-color 0.25s ease,
-    box-shadow 0.25s ease,
-    background-color 0.25s ease;
-}
-
-.cosmic-pill:hover {
-  border-color: rgba(255, 0, 110, 0.55);
-  background: rgba(16, 20, 38, 0.85);
-  box-shadow:
-    0 0 24px rgba(0, 212, 170, 0.18),
-    0 0 38px rgba(255, 0, 110, 0.16);
-}
-
-/* Section Divider */
-.cathedral-divider {
-  height: 1px;
-  width: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(0, 212, 170, 0.35) 25%,
-    rgba(123, 47, 190, 0.45) 50%,
-    rgba(255, 0, 110, 0.35) 75%,
-    transparent 100%
-  );
-}
-
-/* Subtle Star-Grain Overlay */
+/* Subtle star-grain film */
 .cosmic-grain {
   pointer-events: none;
   position: fixed;
@@ -248,15 +348,67 @@ body {
   background-size: 4px 4px;
 }
 
-/* Keyframes */
-@keyframes cathedral-shimmer {
-  0% {
-    background-position: 0% center;
-  }
-  100% {
-    background-position: 260% center;
+/* ==========================================================================
+   HERO
+   ========================================================================== */
+
+/* Readability scrim — dark universe shadow, light universe white halo */
+.hero-text-scrim {
+  text-shadow: var(--hero-shadow);
+}
+
+/* Smooth transition when flipping the 3D universe */
+[data-hero-canvas] {
+  transition: filter 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Give the right-side Hero text clean breathing room away from DepthHUD.
+   Deliberate !important so the 5rem right gutter always beats md:px-12. */
+@media (min-width: 768px) {
+  [data-hero-content] {
+    padding-right: 5rem !important;
   }
 }
+
+/* ==========================================================================
+   STATEMENT WORD REVEAL
+   ========================================================================== */
+
+.statement-words .reveal-word {
+  opacity: 0.14;
+  transition: opacity 0.6s ease;
+}
+
+.statement-words.is-visible .reveal-word {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   TECH MARQUEE
+   ========================================================================== */
+
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 28s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* ==========================================================================
+   ORBITAL / CORE MOTION (Preloader)
+   ========================================================================== */
 
 @keyframes orbital-spin {
   0% {
@@ -300,130 +452,113 @@ body {
   animation: core-pulse 2.2s ease-in-out infinite;
 }
 
+/* ==========================================================================
+   LIGHT MODE — scoped rules that cannot be expressed as tokens.
+   The optical flips below (canvas, project-card mesh layers) intentionally
+   CSS-transform the dark artwork into its daylight observatory rendering.
+   ========================================================================== */
+
+/* Luminous inverse of the deep-space canvas */
+html[data-theme="light"] [data-hero-canvas] {
+  filter: invert(0.955) hue-rotate(180deg) saturate(1.4) brightness(1.04) contrast(1.02);
+}
+
+/* PROJECT CARDS — airy pastel frosted editorial banners.
+   !important is required here: the card's scrim layer paints its dark
+   gradient via an inline style attribute (see SelectedProjects.tsx Layer 2),
+   and a stylesheet !important is the only way to override an inline style. */
+html[data-theme="light"] [data-project-card] {
+  background: #ffffff !important;
+}
+
+/* Soften the dark radial mesh into a bright editorial tint */
+html[data-theme="light"] [data-project-card] > div:first-child {
+  filter: invert(0.92) hue-rotate(180deg) saturate(1.15) brightness(1.35);
+  opacity: 0.2;
+}
+
+/* Replace the heavy dark bottom scrim with a crisp frosted white wash */
+html[data-theme="light"] [data-project-card] > div:nth-child(2) {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(248, 250, 255, 0.55) 55%,
+    rgba(255, 255, 255, 0.92) 100%
+  ) !important;
+}
+
+/* Subtle dark blueprint grid on light project cards */
+html[data-theme="light"] [data-project-card] > div:nth-child(3) {
+  opacity: 0.08;
+}
+
+/* Crisp dark typography + giant subtle index on light project cards */
+html[data-theme="light"] [data-project-card] h3 {
+  color: #0a0f1f;
+}
+
+html[data-theme="light"] [data-project-card] p {
+  color: #334155;
+}
+
+html[data-theme="light"] [data-project-card] > span {
+  color: rgba(10, 15, 31, 0.09);
+  text-shadow: none;
+}
+
+/* Frosted white Technical Preview inset card */
+html[data-theme="light"] [data-project-inset] {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(10, 15, 31, 0.12);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+}
+
+html[data-theme="light"] [data-project-inset] span {
+  color: #1e293b;
+  border-color: rgba(10, 15, 31, 0.14);
+  background-color: rgba(10, 15, 31, 0.04);
+}
+
+/* Bright frosted glass cards (TiltGlowCard / panels) — restore the near-white
+   light look: the base .cosmic-card keeps a dark second stop for dark mode, so
+   light mode overrides the full gradient + shadow (higher specificity wins). */
+html[data-theme="light"] .cosmic-card {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(242, 245, 252, 0.94) 100%
+  );
+  border-color: rgba(10, 15, 31, 0.1);
+  box-shadow: 0 12px 34px rgba(15, 23, 42, 0.07);
+}
+
+html[data-theme="light"] .cosmic-card:hover {
+  border-color: rgba(0, 156, 126, 0.45);
+  box-shadow:
+    0 20px 48px rgba(15, 23, 42, 0.11),
+    0 0 28px rgba(0, 156, 126, 0.12);
+}
+
+/* ==========================================================================
+   REDUCED MOTION
+   ========================================================================== */
+
 @media (prefers-reduced-motion: reduce) {
   .text-cathedral-animated,
   .animate-orbital-spin,
   .animate-orbital-spin-reverse,
-  .animate-core-pulse {
+  .animate-core-pulse,
+  .marquee-track {
     animation: none;
+  }
+
+  .statement-words .reveal-word {
+    opacity: 1;
+    transition: none;
   }
 }
 
-/* =====================================================================
-   LIGHT MODE — Clean Starlight Editorial White
-   • Keeps #home 3D nebula deep-space dark with crisp WHITE text
-   • Gives ALL other sections + ALL Project Cards a bright frosted theme
-   ===================================================================== */
 
-html[data-theme="light"],
-html.light {
-  color-scheme: light;
-
-  --void-bg: #f4f6fb;
-  --void-deep: #eaedf6;
-  --void-surface: rgba(255, 255, 255, 0.9);
-  --void-surface-hover: #ffffff;
-  --surface-1: #edf0f8;
-  --surface-2: #ffffff;
-
-  --star-white: #0a0f1f;
-  --star-lavender: #2b3553;
-  --star-muted: #52607a;
-
-  --bg: #f4f6fb;
-  --bg-dark: #f4f6fb;
-  --bg-surface: #ffffff;
-  --ink: #0a0f1f;
-  --ink-dark: #0a0f1f;
-  --ink-muted: #52607a;
-  --muted-dark: #52607a;
-  --hairline: rgba(10, 15, 31, 0.12);
-}
-
-html[data-theme="light"] body,
-html.light body {
-  background-color: #f4f6fb;
-  color: #0a0f1f;
-}
-
-/* Frosted translucent light navbar */
-html[data-theme="light"] nav,
-html.light nav {
-  background-color: rgba(255, 255, 255, 0.72) !important;
-  backdrop-filter: blur(18px) !important;
-  -webkit-backdrop-filter: blur(18px) !important;
-  border-bottom-color: rgba(10, 15, 31, 0.08) !important;
-}
-
-html[data-theme="light"] nav a,
-html.light nav a,
-html[data-theme="light"] nav button,
-html.light nav button {
-  color: #0a0f1f !important;
-  border-color: rgba(10, 15, 31, 0.16) !important;
-}
-
-html[data-theme="light"] nav .hidden.md\:flex,
-html.light nav .hidden.md\:flex {
-  background-color: rgba(255, 255, 255, 0.88) !important;
-  color: #1e293b !important;
-  border-color: rgba(0, 156, 126, 0.35) !important;
-}
-
-/* Fullscreen menu overlay */
-html[data-theme="light"] #menu-overlay,
-html.light #menu-overlay {
-  background-color: rgba(244, 246, 251, 0.96) !important;
-}
-
-html[data-theme="light"] #menu-overlay a,
-html.light #menu-overlay a,
-html[data-theme="light"] #menu-overlay button,
-html.light #menu-overlay button {
-  color: #0a0f1f !important;
-}
-
-/* Lock #home 3D Hero to crisp white typography over the dark space nebula */
-html[data-theme="light"] #home,
-html.light #home {
-  --ink-dark: #f5f7ff;
-  --muted-dark: #b4c2dc;
-  background-color: #020308 !important;
-  color: #f5f7ff !important;
-}
-
-html[data-theme="light"] #home h1,
-html.light #home h1,
-html[data-theme="light"] #home .display-font,
-html.light #home .display-font,
-html[data-theme="light"] #home span:not(.text-cathedral-animated),
-html.light #home span:not(.text-cathedral-animated) {
-  color: #f5f7ff !important;
-}
-
-html[data-theme="light"] #home p,
-html.light #home p {
-  color: rgba(226, 232, 240, 0.78) !important;
-}
-
-/* Bright section backgrounds below the hero */
-html[data-theme="light"] section:not(#home),
-html.light section:not(#home) {
-  background-color: #f4f6fb !important;
-  color: #0a0f1f !important;
-  border-color: rgba(10, 15, 31, 0.09) !important;
-}
-
-html[data-theme="light"] #work,
-html.light #work,
-html[data-theme="light"] #experience,
-html.light #experience,
-html[data-theme="light"] #about,
-html.light #about {
-  background-color: #eceff7 !important;
-}
-
-/* Bright frosted glass cards */
 html[data-theme="light"] .cosmic-card,
 html.light .cosmic-card {
   background: linear-gradient(
@@ -454,166 +589,4 @@ html[data-theme="light"] [data-project-card] > div:first-child,
 html.light [data-project-card] > div:first-child {
   filter: invert(0.92) hue-rotate(180deg) saturate(1.15) !important;
   opacity: 0.42 !important;
-}
-
-/* Replace the heavy dark bottom scrim with a crisp frosted white wash */
-html[data-theme="light"] [data-project-card] > div:nth-child(2),
-html.light [data-project-card] > div:nth-child(2) {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.12) 0%,
-    rgba(248, 250, 255, 0.55) 55%,
-    rgba(255, 255, 255, 0.92) 100%
-  ) !important;
-}
-
-/* Subtle dark blueprint grid on light project cards */
-html[data-theme="light"] [data-project-card] > div:nth-child(3),
-html.light [data-project-card] > div:nth-child(3) {
-  opacity: 0.08 !important;
-}
-
-/* Crisp dark typography + giant subtle index on light project cards */
-html[data-theme="light"] [data-project-card] h3,
-html.light [data-project-card] h3 {
-  color: #0a0f1f !important;
-}
-
-html[data-theme="light"] [data-project-card] p,
-html.light [data-project-card] p {
-  color: #334155 !important;
-}
-
-html[data-theme="light"] [data-project-card] > span,
-html.light [data-project-card] > span {
-  color: rgba(10, 15, 31, 0.09) !important;
-  text-shadow: none !important;
-}
-
-/* Frosted white Technical Preview inset card */
-html[data-theme="light"] [data-project-inset],
-html.light [data-project-inset] {
-  background: rgba(255, 255, 255, 0.88) !important;
-  border-color: rgba(10, 15, 31, 0.12) !important;
-  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08) !important;
-}
-
-html[data-theme="light"] [data-project-inset] span,
-html.light [data-project-inset] span {
-  color: #1e293b !important;
-  border-color: rgba(10, 15, 31, 0.14) !important;
-  background-color: rgba(10, 15, 31, 0.04) !important;
-}
-
-/* General dark ink flip outside #home */
-html[data-theme="light"] section:not(#home) :is(.text-white, [class*="text-white/"], [class*="text-[#D8D4F2]"], [class*="text-[#F5F7FF]"]),
-html.light section:not(#home) :is(.text-white, [class*="text-white/"], [class*="text-[#D8D4F2]"], [class*="text-[#F5F7FF]"]) {
-  color: #0f172a !important;
-}
-
-/* Soft borders & pill surfaces outside #home */
-html[data-theme="light"] section:not(#home) :is([class*="border-white/"]),
-html.light section:not(#home) :is([class*="border-white/"]) {
-  border-color: rgba(10, 15, 31, 0.14) !important;
-}
-
-html[data-theme="light"] section:not(#home) :is([class*="bg-white/"]),
-html.light section:not(#home) :is([class*="bg-white/"]) {
-  background-color: rgba(10, 15, 31, 0.04) !important;
-}
-
-/* Marquee strip in light mode */
-html[data-theme="light"] #skills .rounded-2xl.overflow-hidden,
-html.light #skills .rounded-2xl.overflow-hidden {
-  background-color: #ffffff !important;
-  border-color: rgba(10, 15, 31, 0.1) !important;
-}
-
-html[data-theme="light"] #skills .from-\[\#070b18\],
-html.light #skills .from-\[\#070b18\] {
-  --tw-gradient-from: #ffffff !important;
-}
-
-/* DepthHUD contrast on white */
-html[data-theme="light"] aside[aria-label="Cosmic scroll depth"] span,
-html.light aside[aria-label="Cosmic scroll depth"] span {
-  color: #334155 !important;
-}
-
-/* ProjectDrawer modal in light mode */
-html[data-theme="light"] [role="dialog"] > .relative,
-html.light [role="dialog"] > .relative {
-  background-color: rgba(255, 255, 255, 0.98) !important;
-  border-color: rgba(10, 15, 31, 0.12) !important;
-  color: #0a0f1f !important;
-}
-
-html[data-theme="light"] [role="dialog"] :is(.text-white, [class*="text-white/"]),
-html.light [role="dialog"] :is(.text-white, [class*="text-white/"]) {
-  color: #0f172a !important;
-}
-
-/* Smooth transition when flipping the 3D universe */
-[data-hero-canvas] {
-  transition: filter 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Give the right-side Hero text clean breathing room away from DepthHUD */
-@media (min-width: 768px) {
-  [data-hero-content] {
-    padding-right: 5rem !important;
-  }
-}
-
-/* LIGHT MODE — Daylight Observatory Universe */
-html[data-theme="light"] #home,
-html.light #home {
-  --ink-dark: #0a0f1f;
-  --muted-dark: #475569;
-  background-color: #f4f6fb !important;
-  color: #0a0f1f !important;
-}
-
-/* Transform dark space canvas into a luminous light-theme nebula */
-html[data-theme="light"] [data-hero-canvas],
-html.light [data-hero-canvas] {
-  filter: invert(0.955) hue-rotate(180deg) saturate(1.4) brightness(1.04) contrast(1.02);
-}
-
-/* Remove dark edge vignette on the light universe */
-html[data-theme="light"] #home > div.z-\[1\],
-html.light #home > div.z-\[1\] {
-  background: radial-gradient(
-    circle at 50% 48%,
-    transparent 38%,
-    rgba(244, 246, 251, 0.55) 100%
-  ) !important;
-}
-
-/* Crisp dark ink typography over the light universe */
-html[data-theme="light"] #home h1,
-html.light #home h1,
-html[data-theme="light"] #home .display-font,
-html.light #home .display-font,
-html[data-theme="light"] #home span:not(.text-cathedral-animated),
-html.light #home span:not(.text-cathedral-animated) {
-  color: #0a0f1f !important;
-  text-shadow: 0 2px 18px rgba(255, 255, 255, 0.85) !important;
-}
-
-html[data-theme="light"] #home .hero-text-scrim,
-html.light #home .hero-text-scrim {
-  text-shadow: 0 2px 20px rgba(255, 255, 255, 0.9) !important;
-}
-
-html[data-theme="light"] #home p,
-html.light #home p {
-  color: #334155 !important;
-}
-
-/* Keep the "BASED IN INDIA" pill frosted white on the light universe */
-html[data-theme="light"] #home .rounded-full,
-html.light #home .rounded-full {
-  background-color: rgba(255, 255, 255, 0.78) !important;
-  border-color: rgba(0, 156, 126, 0.35) !important;
 }

@@ -1,15 +1,11 @@
 /* src/sections/About.tsx - Bio, philosophy and glowing 3D tilt stats */
 import { TiltGlowCard } from '@components/TiltGlowCard'
-import type { PortfolioStats } from '@data/portfolio'
+import { SectionHeader } from '@components/SectionHeader'
+import { NebulaGlow } from '@components/NebulaGlow'
+import type { PortfolioData, PortfolioStats } from '@data/portfolio'
 
-export function About({ data }: { data: any }) {
-  const stats: PortfolioStats = data?.stats || {
-    projects: '6+',
-    technologies: '30+',
-    hackathons: '4',
-    commits: '1.2K+',
-    commitment: '100%',
-  }
+export function About({ data }: { data: PortfolioData }) {
+  const stats: PortfolioStats = data.stats
 
   const statCards = [
     { value: stats.projects, label: 'Projects Shipped', color: '#00D4AA' },
@@ -19,52 +15,37 @@ export function About({ data }: { data: any }) {
   ]
 
   return (
-    <section
-      id="about"
-      className="relative py-24 md:py-32 overflow-hidden bg-[#040712]/90"
-    >
+    <section id="about" className="relative py-24 md:py-32 overflow-hidden bg-[var(--surface-1)]">
       {/* Ambient nebula background aura */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 -left-24 h-[460px] w-[460px] -translate-y-1/2 rounded-full blur-[150px] opacity-20"
-        style={{
-          background:
-            'radial-gradient(circle, rgba(123,47,190,0.5) 0%, rgba(0,212,170,0.22) 55%, transparent 100%)',
-        }}
+      <NebulaGlow
+        className="top-1/2 -left-24 h-[460px] w-[460px] -translate-y-1/2 opacity-20"
+        gradient="radial-gradient(circle, rgba(123,47,190,0.5) 0%, rgba(0,212,170,0.22) 55%, transparent 100%)"
+        blur={150}
       />
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-12">
         {/* Section header */}
-        <header className="mb-14">
-          <p
-            className="text-[11px] uppercase tracking-[0.28em] text-[#00D4AA] mb-4"
-            style={{ fontFamily: 'var(--font-mono)' }}
-          >
-            About
-          </p>
-          <h2
-            data-reveal
-            className="display-font text-3xl md:text-5xl font-bold tracking-tight text-white max-w-3xl"
-          >
+        <SectionHeader eyebrow="About">
+          <h2 data-reveal className="section-title max-w-3xl">
             Engineer by training,
             <br className="hidden md:block" />
             <span className="text-cathedral">craftsperson by obsession.</span>
           </h2>
-        </header>
+        </SectionHeader>
 
         {/* Bio grid */}
         <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-12 mb-16">
           <div className="space-y-6">
-            <p className="body-font text-base md:text-lg leading-relaxed text-white/80">
-              {data?.summary}
+            <p className="body-font text-base md:text-lg leading-relaxed text-[var(--ink-soft)]">
+              {data.summary}
             </p>
-            <p className="body-font text-base md:text-lg leading-relaxed text-white/60">
+            <p className="body-font text-base md:text-lg leading-relaxed text-[var(--ink-faint)]">
               I sit between design and infrastructure: comfortable writing a GLSL fragment
               shader in the morning and a Prisma migration in the afternoon. My work favors
               editorial typography, deliberate motion and performance budgets that are
               enforced, not aspirational.
             </p>
-            <p className="body-font text-base md:text-lg leading-relaxed text-white/60">
+            <p className="body-font text-base md:text-lg leading-relaxed text-[var(--ink-faint)]">
               Currently open to frontend and creative-engineering roles, plus select
               freelance collaborations.
             </p>
@@ -74,22 +55,20 @@ export function About({ data }: { data: any }) {
           <TiltGlowCard maxTilt={5} glowColor="rgba(0, 212, 170, 0.24)">
             <div className="p-8 h-full flex flex-col justify-center">
               <p
-                className="text-[11px] uppercase tracking-[0.26em] text-[#FF006E] mb-5"
-                style={{ fontFamily: 'var(--font-mono)' }}
+                className="text-[11px] uppercase tracking-[0.26em] text-[#FF006E] mb-5 font-mono-hud"
               >
                 Philosophy
               </p>
-              <p className="display-font text-xl md:text-2xl font-bold leading-snug tracking-tight text-white">
+              <p className="display-font text-xl md:text-2xl font-bold leading-snug tracking-tight text-[var(--ink)]">
                 Restraint is a feature. Motion is meaning. Performance is respect for the
                 user.
               </p>
               <div className="mt-6 flex items-center gap-2.5">
                 <span className="w-2 h-2 rounded-full bg-[#00D4AA] shadow-[0_0_12px_#00D4AA] animate-pulse" />
                 <span
-                  className="text-[11px] uppercase tracking-[0.2em] text-[#D8D4F2]/70"
-                  style={{ fontFamily: 'var(--font-mono)' }}
+                  className="text-[11px] uppercase tracking-[0.2em] text-[var(--ink-faint)] font-mono-hud"
                 >
-                  {stats.commitment} commitment · based in {data?.location || 'India'}
+                  {stats.commitment} commitment · based in {data.location}
                 </span>
               </div>
             </div>
@@ -116,8 +95,7 @@ export function About({ data }: { data: any }) {
                   {stat.value}
                 </p>
                 <p
-                  className="text-[10px] md:text-[11px] uppercase tracking-[0.2em] text-white/55"
-                  style={{ fontFamily: 'var(--font-mono)' }}
+                  className="text-[10px] md:text-[11px] uppercase tracking-[0.2em] text-[var(--ink-faint)] font-mono-hud"
                 >
                   {stat.label}
                 </p>

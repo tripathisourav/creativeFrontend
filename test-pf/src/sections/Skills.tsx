@@ -1,6 +1,8 @@
 /* src/sections/Skills.tsx - 3x2 Celestial Cathedral bento grid + glowing marquee */
 import { TiltGlowCard } from '@components/TiltGlowCard'
-import type { SkillCategory } from '@data/portfolio'
+import { SectionHeader } from '@components/SectionHeader'
+import { NebulaGlow } from '@components/NebulaGlow'
+import type { PortfolioData, SkillCategory } from '@data/portfolio'
 
 const CARD_ACCENTS = [
   '#00D4AA', // Electric Cyan
@@ -11,42 +13,27 @@ const CARD_ACCENTS = [
   '#F472B6', // Nebula Rose
 ]
 
-export function Skills({ data }: { data: any }) {
-  const categories: SkillCategory[] = data?.skillCategories || []
-  const marquee: string[] = data?.marquee || []
+export function Skills({ data }: { data: PortfolioData }) {
+  const categories: SkillCategory[] = data.skillCategories
+  const marquee: string[] = data.marquee
   const marqueeLoop = [...marquee, ...marquee]
 
   return (
-    <section
-      id="skills"
-      className="relative py-24 md:py-32 overflow-hidden bg-[#020308]"
-    >
+    <section id="skills" className="relative py-24 md:py-32 overflow-hidden bg-[var(--bg)]">
       {/* Ambient nebula background aura */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/3 right-0 h-[480px] w-[480px] rounded-full blur-[150px] opacity-20"
-        style={{
-          background:
-            'radial-gradient(circle, rgba(255,0,110,0.4) 0%, rgba(123,47,190,0.24) 55%, transparent 100%)',
-        }}
+      <NebulaGlow
+        className="top-1/3 right-0 h-[480px] w-[480px] opacity-20"
+        gradient="radial-gradient(circle, rgba(255,0,110,0.4) 0%, rgba(123,47,190,0.24) 55%, transparent 100%)"
+        blur={150}
       />
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-12">
         {/* Section header */}
-        <header className="mb-14">
-          <p
-            className="text-[11px] uppercase tracking-[0.28em] text-[#00D4AA] mb-4"
-            style={{ fontFamily: 'var(--font-mono)' }}
-          >
-            Capabilities
-          </p>
-          <h2
-            data-reveal
-            className="display-font text-3xl md:text-5xl font-bold tracking-tight text-white"
-          >
+        <SectionHeader eyebrow="Capabilities">
+          <h2 data-reveal className="section-title">
             Skills &amp; <span className="text-cathedral">tech stack</span>
           </h2>
-        </header>
+        </SectionHeader>
 
         {/* 3x2 3D Tilt Bento Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-16">
@@ -86,7 +73,7 @@ export function Skills({ data }: { data: any }) {
                     {category.skills.map((skill) => (
                       <span
                         key={skill}
-                        className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-white/80 cursor-default transition-all duration-300 hover:-translate-y-0.5 hover:border-white/35 hover:text-white hover:bg-white/[0.08]"
+                        className="rounded-full border border-[var(--hairline)] bg-[var(--wash)] px-3 py-1.5 text-xs text-[var(--ink-soft)] cursor-default transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--hairline-strong)] hover:text-[var(--ink)] hover:bg-[var(--wash)]"
                       >
                         {skill}
                       </span>
@@ -100,12 +87,12 @@ export function Skills({ data }: { data: any }) {
 
         {/* Infinite glowing tech marquee strip */}
         <div
-          className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#070b18]/75 backdrop-blur-md py-5"
+          className="relative overflow-hidden rounded-2xl border border-[var(--hairline)] bg-[var(--surface-2)] backdrop-blur-md py-5"
           aria-hidden="true"
         >
           {/* Edge fades */}
-          <div className="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-[#070b18] to-transparent z-10" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[#070b18] to-transparent z-10" />
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-[var(--surface-2)] to-transparent z-10" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-24 bg-gradient-to-l from-[var(--surface-2)] to-transparent z-10" />
 
           <div data-marquee-drag className="w-full">
             <div className="marquee-track items-center">
@@ -113,7 +100,7 @@ export function Skills({ data }: { data: any }) {
                 const dotColor = i % 3 === 0 ? '#00D4AA' : i % 3 === 1 ? '#FF006E' : '#FFD700'
                 return (
                   <span key={`${item}-${i}`} className="flex items-center">
-                    <span className="display-font text-sm md:text-base font-bold uppercase tracking-[0.25em] text-white/75 px-6 whitespace-nowrap">
+                    <span className="display-font text-sm md:text-base font-bold uppercase tracking-[0.25em] text-[var(--ink-soft)] px-6 whitespace-nowrap">
                       {item}
                     </span>
                     <span

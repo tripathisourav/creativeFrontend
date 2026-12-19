@@ -2,6 +2,9 @@
 import { useEffect, useState } from 'react'
 import type { SVGProps } from 'react'
 import { TiltGlowCard } from '@components/TiltGlowCard'
+import { SectionHeader } from '@components/SectionHeader'
+import { NebulaGlow } from '@components/NebulaGlow'
+import type { PortfolioData } from '@data/portfolio'
 
 function GithubIcon(props: SVGProps<SVGSVGElement>) {
   return (
@@ -27,7 +30,7 @@ function XIcon(props: SVGProps<SVGSVGElement>) {
   )
 }
 
-export function Contact({ data }: { data: any }) {
+export function Contact({ data }: { data: PortfolioData }) {
   const [now, setNow] = useState(() => new Date())
   const [copied, setCopied] = useState(false)
 
@@ -44,7 +47,7 @@ export function Contact({ data }: { data: any }) {
     hour12: true,
   }).format(now)
 
-  const email: string = data?.email || 'hello@example.com'
+  const email: string = data.email
 
   const handleCopyEmail = async () => {
     try {
@@ -62,77 +65,65 @@ export function Contact({ data }: { data: any }) {
   }
 
   const socials = [
-    { label: 'GitHub', href: data?.github, Icon: GithubIcon },
-    { label: 'LinkedIn', href: data?.linkedin, Icon: LinkedinIcon },
-    { label: 'X', href: data?.twitter, Icon: XIcon },
+    { label: 'GitHub', href: data.github, Icon: GithubIcon },
+    { label: 'LinkedIn', href: data.linkedin, Icon: LinkedinIcon },
+    { label: 'X', href: data.twitter, Icon: XIcon },
   ].filter((s) => !!s.href)
 
   return (
     <section
       id="contact"
-      className="relative py-24 md:py-32 overflow-hidden bg-[#020308] border-t border-white/10"
+      className="relative py-24 md:py-32 overflow-hidden bg-[var(--bg)] border-t border-[var(--hairline)]"
     >
       {/* Ambient nebula glow spheres */}
-      <div
-        className="pointer-events-none absolute -top-28 right-0 w-[520px] h-[520px] rounded-full opacity-25 blur-[130px]"
-        style={{
-          background:
-            'radial-gradient(circle, rgba(255,0,110,0.5) 0%, rgba(123,47,190,0.3) 50%, transparent 75%)',
-        }}
-        aria-hidden="true"
+      <NebulaGlow
+        className="-top-28 right-0 w-[520px] h-[520px] opacity-25"
+        gradient="radial-gradient(circle, rgba(255,0,110,0.5) 0%, rgba(123,47,190,0.3) 50%, transparent 75%)"
+        blur={130}
       />
-      <div
-        className="pointer-events-none absolute bottom-0 left-0 w-[440px] h-[440px] rounded-full opacity-20 blur-[130px]"
-        style={{
-          background: 'radial-gradient(circle, rgba(0,212,170,0.45) 0%, transparent 72%)',
-        }}
-        aria-hidden="true"
+      <NebulaGlow
+        className="bottom-0 left-0 w-[440px] h-[440px] opacity-20"
+        gradient="radial-gradient(circle, rgba(0,212,170,0.45) 0%, transparent 72%)"
+        blur={130}
       />
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-12">
-        <p
-          className="text-[11px] uppercase tracking-[0.28em] text-[#00D4AA] mb-8"
-          style={{ fontFamily: 'var(--font-mono)' }}
-        >
-          Contact
-        </p>
-
-        {/* Oversized animated CTA */}
-        <h2
-          data-reveal
-          className="display-font font-bold tracking-tight leading-[1.02] text-white mb-14 max-w-5xl"
-          style={{ fontSize: 'clamp(2.4rem, 6vw, 6rem)' }}
-        >
-          Let's build something{' '}
-          <span className="text-cathedral-animated">unforgettable.</span>
-        </h2>
+        <SectionHeader eyebrow="Contact" eyebrowClassName="mb-8" headerClassName="mb-14">
+          {/* Oversized animated CTA */}
+          <h2
+            data-reveal
+            className="display-font font-bold tracking-tight leading-[1.02] text-[var(--ink)] max-w-5xl"
+            style={{ fontSize: 'clamp(2.4rem, 6vw, 6rem)' }}
+          >
+            Let's build something{' '}
+            <span className="text-cathedral-animated">unforgettable.</span>
+          </h2>
+        </SectionHeader>
 
         <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-8">
           {/* Email + socials */}
           <TiltGlowCard maxTilt={4} glowColor="rgba(0, 212, 170, 0.24)">
             <div className="p-8 md:p-10 h-full">
               <p
-                className="text-[11px] uppercase tracking-[0.22em] text-white/50 mb-3"
-                style={{ fontFamily: 'var(--font-mono)' }}
+                className="text-[11px] uppercase tracking-[0.22em] text-[var(--ink-faint)] mb-3 font-mono-hud"
               >
                 Email
               </p>
               <div className="flex flex-wrap items-center gap-4 mb-10">
                 <a
                   href={`mailto:${email}`}
-                  className="display-font text-lg md:text-2xl font-bold tracking-tight text-white hover:text-[#00D4AA] transition-colors duration-300 break-all"
+                  className="display-font text-lg md:text-2xl font-bold tracking-tight text-[var(--ink)] hover:text-[var(--accent)] transition-colors duration-300 break-all"
                 >
                   {email}
                 </a>
                 <button
                   type="button"
                   onClick={handleCopyEmail}
-                  className={`rounded-full px-5 py-2 text-[11px] font-medium tracking-[0.2em] uppercase border transition-all duration-300 cursor-pointer ${
+                  className={`rounded-full px-5 py-2 text-[11px] font-medium tracking-[0.2em] uppercase border font-mono-hud transition-all duration-300 cursor-pointer ${
                     copied
-                      ? 'bg-[#00D4AA] border-[#00D4AA] text-[#020308] shadow-[0_0_24px_rgba(0,212,170,0.5)]'
-                      : 'border-white/15 bg-white/[0.04] text-white hover:border-[#00D4AA]/60 hover:text-[#00D4AA]'
+                      ? 'bg-[var(--accent)] border-[var(--accent)] text-[#020308] shadow-[0_0_24px_rgba(0,212,170,0.5)]'
+                      : 'border-[var(--hairline)] bg-[var(--wash)] text-[var(--ink-soft)] hover:border-[#00D4AA]/60 hover:text-[var(--accent)]'
                   }`}
-                  style={{ fontFamily: 'var(--font-mono)' }}
                   aria-live="polite"
                 >
                   {copied ? 'Copied!' : 'Copy Email'}
@@ -140,8 +131,7 @@ export function Contact({ data }: { data: any }) {
               </div>
 
               <p
-                className="text-[11px] uppercase tracking-[0.22em] text-white/50 mb-4"
-                style={{ fontFamily: 'var(--font-mono)' }}
+                className="text-[11px] uppercase tracking-[0.22em] text-[var(--ink-faint)] mb-4 font-mono-hud"
               >
                 Elsewhere
               </p>
@@ -152,7 +142,7 @@ export function Contact({ data }: { data: any }) {
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-2.5 rounded-full border border-white/12 bg-white/[0.03] px-5 py-2.5 text-xs uppercase tracking-[0.16em] text-white/80 hover:border-[#FF006E]/60 hover:text-white hover:shadow-[0_0_22px_rgba(255,0,110,0.2)] transition-all duration-300"
+                    className="flex items-center gap-2.5 rounded-full border border-[var(--hairline)] bg-[var(--wash)] px-5 py-2.5 text-xs uppercase tracking-[0.16em] text-[var(--ink-soft)] hover:border-[#FF006E]/60 hover:text-[var(--ink)] hover:shadow-[0_0_22px_rgba(255,0,110,0.2)] transition-all duration-300"
                   >
                     <Icon width={15} height={15} />
                     {label}
@@ -167,23 +157,21 @@ export function Contact({ data }: { data: any }) {
             <div className="p-8 md:p-10 h-full flex flex-col justify-between">
               <div>
                 <div className="flex items-center gap-2.5 mb-6">
-                  <span className="w-2 h-2 rounded-full bg-[#00D4AA] shadow-[0_0_12px_#00D4AA] animate-pulse" />
+                  <span className="w-2 h-2 rounded-full bg-[var(--accent)] shadow-[0_0_12px_var(--accent)] animate-pulse" />
                   <span
-                    className="text-[11px] uppercase tracking-[0.22em] text-[#00D4AA]"
-                    style={{ fontFamily: 'var(--font-mono)' }}
+                    className="text-[11px] uppercase tracking-[0.22em] text-[var(--accent)] font-mono-hud"
                   >
                     Available for work
                   </span>
                 </div>
 
                 <p
-                  className="text-[11px] uppercase tracking-[0.22em] text-white/50 mb-2"
-                  style={{ fontFamily: 'var(--font-mono)' }}
+                  className="text-[11px] uppercase tracking-[0.22em] text-[var(--ink-faint)] mb-2 font-mono-hud"
                 >
-                  Local time · {data?.location || 'India'} (IST)
+                  Local time · {data.location} (IST)
                 </p>
                 <p
-                  className="display-font text-4xl md:text-5xl font-bold tracking-tight text-white tabular-nums mb-8"
+                  className="display-font text-4xl md:text-5xl font-bold tracking-tight text-[var(--ink)] tabular-nums mb-8"
                   style={{ textShadow: '0 0 28px rgba(0, 212, 170, 0.25)' }}
                   aria-label={`Local time in India: ${localTime}`}
                 >
@@ -191,8 +179,8 @@ export function Contact({ data }: { data: any }) {
                 </p>
               </div>
 
-              <div className="pt-6 border-t border-white/10">
-                <p className="body-font text-sm leading-relaxed text-white/60">
+              <div className="pt-6 border-t border-[var(--hairline)]">
+                <p className="body-font text-sm leading-relaxed text-[var(--ink-faint)]">
                   Remote-friendly across timezones. Typical response within 24 hours.
                 </p>
               </div>
@@ -201,17 +189,11 @@ export function Contact({ data }: { data: any }) {
         </div>
 
         {/* Footer line */}
-        <footer className="mt-20 pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p
-            className="text-[11px] uppercase tracking-[0.22em] text-white/45"
-            style={{ fontFamily: 'var(--font-mono)' }}
-          >
-            © {new Date().getFullYear()} {data?.fullName || 'Sourav Tripathi'}
+        <footer className="mt-20 pt-8 border-t border-[var(--hairline)] flex flex-col md:flex-row items-center justify-between gap-4">
+          <p className="text-[11px] uppercase tracking-[0.22em] text-[var(--ink-faint)] font-mono-hud">
+            © {new Date().getFullYear()} {data.fullName}
           </p>
-          <p
-            className="text-[11px] uppercase tracking-[0.22em] text-white/45"
-            style={{ fontFamily: 'var(--font-mono)' }}
-          >
+          <p className="text-[11px] uppercase tracking-[0.22em] text-[var(--ink-faint)] font-mono-hud">
             Designed &amp; built with React, Three.js, GSAP and Tailwind
           </p>
         </footer>

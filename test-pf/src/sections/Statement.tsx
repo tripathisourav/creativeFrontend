@@ -1,10 +1,12 @@
 /* src/sections/Statement.tsx - Editorial statement with word-by-word contrast reveal */
 import { useEffect, useRef } from 'react'
+import { NebulaGlow } from '@components/NebulaGlow'
+import type { PortfolioData } from '@data/portfolio'
 
-export function Statement({ data }: { data: any }) {
+export function Statement({ data }: { data: PortfolioData }) {
   const ref = useRef<HTMLDivElement>(null)
 
-  const text: string = data?.statement || data?.summary || ''
+  const text: string = data.statement
   const words = text.split(/\s+/).filter(Boolean)
 
   useEffect(() => {
@@ -28,33 +30,22 @@ export function Statement({ data }: { data: any }) {
   }, [])
 
   return (
-    <section
-      id="statement"
-      className="relative py-24 md:py-36 overflow-hidden bg-[#020308]"
-    >
+    <section id="statement" className="relative py-24 md:py-36 overflow-hidden bg-[var(--bg)]">
       {/* Ambient nebula mist */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[420px] w-[780px] rounded-full blur-[130px] opacity-20"
-        style={{
-          background:
-            'radial-gradient(ellipse at center, rgba(123,47,190,0.45) 0%, rgba(0,212,170,0.22) 55%, transparent 100%)',
-        }}
+      <NebulaGlow
+        className="top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[420px] w-[780px] opacity-20"
+        gradient="radial-gradient(ellipse at center, rgba(123,47,190,0.45) 0%, rgba(0,212,170,0.22) 55%, transparent 100%)"
+        blur={130}
       />
 
       <div className="relative z-10 max-w-5xl mx-auto px-6 md:px-12">
         {/* Kicker */}
-        <p
-          className="text-[11px] uppercase tracking-[0.28em] text-[#00D4AA] mb-10"
-          style={{ fontFamily: 'var(--font-mono)' }}
-        >
-          Statement
-        </p>
+        <p className="section-eyebrow mb-10">Statement</p>
 
         {/* Word-by-word reveal */}
         <div
           ref={ref}
-          className="statement-words flex flex-wrap display-font font-bold tracking-tight text-white"
+          className="statement-words flex flex-wrap display-font font-bold tracking-tight text-[var(--ink)]"
           style={{
             fontSize: 'clamp(1.65rem, 3.3vw, 3.1rem)',
             lineHeight: 1.24,
@@ -74,7 +65,7 @@ export function Statement({ data }: { data: any }) {
         </div>
 
         {/* Quote attribution with glowing gradient rail */}
-        <div className="mt-14 pt-8 border-t border-white/10 max-w-2xl">
+        <div className="mt-14 pt-8 border-t border-[var(--hairline)] max-w-2xl">
           <div className="relative pl-6">
             <span
               aria-hidden="true"
@@ -84,14 +75,11 @@ export function Statement({ data }: { data: any }) {
                 boxShadow: '0 0 12px rgba(0, 212, 170, 0.5)',
               }}
             />
-            <blockquote className="body-font italic text-lg md:text-xl leading-relaxed text-[#D8D4F2]/80">
+            <blockquote className="body-font italic text-lg md:text-xl leading-relaxed text-[var(--ink-soft)]">
               “Every interaction should feel intentional, and every pixel should serve a purpose.”
             </blockquote>
-            <p
-              className="mt-4 text-[11px] uppercase tracking-[0.24em] text-[#8A9BB8]"
-              style={{ fontFamily: 'var(--font-mono)' }}
-            >
-              — {data?.fullName || 'Sourav Tripathi'}
+            <p className="mt-4 text-[11px] uppercase tracking-[0.24em] text-[var(--ink-muted)] font-mono-hud">
+              — {data.fullName}
             </p>
           </div>
         </div>

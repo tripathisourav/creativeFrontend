@@ -1,9 +1,12 @@
-/* src/components/Hero.tsx - Full-bleed Celestial Cathedral hero with editorial framing */
+/* src/components/Hero.tsx - Full-bleed Celestial Cathedral hero with editorial framing.
+   The 3D scene (HeroCanvas) is untouched; light mode applies the CSS optical
+   inversion via the [data-hero-canvas] rule in index.css. */
 import { HeroCanvas } from '@three/HeroCanvas'
-// import { HeroCanvas } from '@three/HeroCanvas_CELESTIAL_CATHEDRAL'
+// import { HeroCanvas0 } from '@three/HeroCanvas0'
+import type { PortfolioData } from '@data/portfolio'
 
-export function Hero({ data }: { data: any }) {
-  const fullName: string = data?.fullName || 'Sourav Tripathi'
+export function Hero({ data }: { data: PortfolioData }) {
+  const fullName: string = data.fullName || 'Sourav Tripathi'
   const [firstName = '', ...rest] = fullName.split(' ')
   const lastName = rest.join(' ')
 
@@ -17,13 +20,11 @@ export function Hero({ data }: { data: any }) {
         <HeroCanvas />
       </div>
 
-      {/* Subtle radial edge vignette so white display type stays razor-crisp */}
+      {/* Radial edge vignette — themed via --hero-scrim so the light universe
+          gets a frosted white halo instead of the dark shade. */}
       <div
         className="pointer-events-none absolute inset-0 z-[1]"
-        style={{
-          background:
-            'radial-gradient(circle at 50% 48%, transparent 32%, rgba(2, 3, 8, 0.56) 100%)',
-        }}
+        style={{ background: 'var(--hero-scrim)' }}
         aria-hidden="true"
       />
 
@@ -34,18 +35,24 @@ export function Hero({ data }: { data: any }) {
       >
         {/* Left: stacked display name + live location badge */}
         <div data-hero className="order-2 lg:order-1 text-center lg:text-left hero-text-scrim">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#00D4AA]/30 bg-[#040814]/65 backdrop-blur-md px-3.5 py-1.5 mb-5 shadow-[0_0_24px_rgba(0,212,170,0.12)]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#00D4AA] shadow-[0_0_10px_#00D4AA] animate-pulse" />
+          <div
+            className="inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 mb-5 shadow-[0_0_24px_rgba(0,212,170,0.12)]"
+            style={{
+              backgroundColor: 'var(--hero-pill-bg)',
+              borderColor: 'var(--hero-pill-border)',
+            }}
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] shadow-[0_0_10px_var(--accent)] animate-pulse" />
             <span
-              className="text-[10px] uppercase tracking-[0.24em] text-[#D8D4F2]/90"
-              style={{ fontFamily: 'var(--font-mono)' }}
+              className="text-[10px] uppercase tracking-[0.24em] font-mono-hud"
+              style={{ color: 'var(--hero-pill-ink)' }}
             >
-              Based in {data?.location || 'India'}
+              Based in {data.location || 'India'}
             </span>
           </div>
 
           <h1
-            className="display-font font-bold tracking-tight leading-[0.94] text-[var(--ink-dark)] drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]"
+            className="display-font font-bold tracking-tight leading-[0.94] text-[var(--ink-dark)]"
             style={{ fontSize: 'clamp(2.65rem, 5.3vw, 5.75rem)' }}
           >
             <span className="block whitespace-nowrap">{firstName}</span>
@@ -59,7 +66,7 @@ export function Hero({ data }: { data: any }) {
         {/* Right: stacked role with animated Celestial Cathedral shimmer */}
         <div data-hero className="order-3 text-center lg:text-right hero-text-scrim">
           <div
-            className="display-font font-bold tracking-tight leading-[0.97] text-[var(--ink-dark)] drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]"
+            className="display-font font-bold tracking-tight leading-[0.97] text-[var(--ink-dark)]"
             style={{ fontSize: 'clamp(2.35rem, 4.7vw, 5rem)' }}
           >
             <span className="block whitespace-nowrap">Creative</span>
@@ -71,8 +78,8 @@ export function Hero({ data }: { data: any }) {
 
           {/* Subtle interactive cue for the 3D scene */}
           <p
-            className="mt-5 text-[10px] uppercase tracking-[0.24em] text-[#D8D4F2]/55"
-            style={{ fontFamily: 'var(--font-mono)' }}
+            className="mt-5 text-[10px] uppercase tracking-[0.24em] font-mono-hud"
+            style={{ color: 'var(--hero-cue)' }}
           >
             Click · Supernova &nbsp;•&nbsp; Hold · Slow-Mo
           </p>
@@ -82,11 +89,10 @@ export function Hero({ data }: { data: any }) {
       {/* Bottom row: horizontal scroll cues */}
       <div
         data-hero
-        className="relative z-10 pb-6 px-6 md:px-12 flex items-center justify-between text-[11px] uppercase tracking-[0.22em] text-[var(--muted-dark)]"
-        style={{ fontFamily: 'var(--font-mono)' }}
+        className="relative z-10 pb-6 px-6 md:px-12 flex items-center justify-between text-[11px] uppercase tracking-[0.22em] font-mono-hud text-[var(--muted-dark)]"
       >
         <span className="opacity-35 hidden sm:inline">00 · Void Entry</span>
-        <span className="mx-auto sm:mx-0 opacity-95 flex items-center gap-2.5 text-[#F5F7FF]/85">
+        <span className="mx-auto sm:mx-0 opacity-95 flex items-center gap-2.5 text-[var(--ink-bright)]">
           Scroll to Enter
           <span
             className="inline-block w-[2px] h-5 rounded-full animate-bounce"

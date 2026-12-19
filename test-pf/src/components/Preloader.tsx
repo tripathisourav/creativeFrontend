@@ -118,10 +118,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
                 'radial-gradient(circle, rgba(255,255,255,0.85) 0%, rgba(0,212,170,0.6) 50%, transparent 100%)',
             }}
           />
-          <span
-            className="relative font-mono text-2xl font-semibold tracking-wider text-white"
-            style={{ fontFamily: 'var(--font-mono)' }}
-          >
+          <span className="relative font-mono-hud text-2xl font-semibold tracking-wider text-white">
             {String(progress).padStart(2, '0')}
             <span className="text-[#00D4AA]">%</span>
           </span>
@@ -130,10 +127,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
 
       {/* Stage Status & Progress Bar */}
       <div className="mt-10 flex w-60 flex-col items-center gap-3">
-        <span
-          className="text-[11px] font-medium tracking-[0.28em] text-[#D8D4F2]/80"
-          style={{ fontFamily: 'var(--font-mono)' }}
-        >
+        <span className="font-mono-hud text-[11px] font-medium tracking-[0.28em] text-[#D8D4F2]/80">
           {STAGE_LABELS[stageIndex]}
         </span>
 
@@ -153,4 +147,3 @@ export function Preloader({ onComplete }: PreloaderProps) {
   );
 }
 
-export default Preloader;

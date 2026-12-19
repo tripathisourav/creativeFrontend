@@ -41,9 +41,7 @@ export class ErrorBoundary extends Component<Props, State> {
             </p>
             <button
               onClick={this.handleReset}
-              className="mt-6 rounded px-6 py-2 transition-colors duration-300
-                data-[theme=dark]:bg-[var(--accent)] data-[theme=dark]:text-white
-                data-[theme=light]:bg-[var(--wireframe-slate)] data-[theme=light]:text-[var(--ink-light)]"
+              className="mt-6 rounded bg-[var(--accent)] px-6 py-2 text-white transition-colors duration-300 hover:bg-[var(--accent-secondary)]"
             >
               Try Again
             </button>

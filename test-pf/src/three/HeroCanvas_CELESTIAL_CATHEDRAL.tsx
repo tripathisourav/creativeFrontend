@@ -7,7 +7,7 @@
  * Target: 60fps, < 50 draw calls
  */
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useMemo, useRef, useState, useCallback } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { EffectComposer } from 'three-stdlib'
 import { RenderPass } from 'three-stdlib'
@@ -539,18 +539,6 @@ const SUPERNOVA_FRAG = /* glsl */ `
   }
 `
 
-
-interface Meteor {
-  x: number
-  y: number
-  z: number
-  vx: number
-  vy: number
-  len: number
-  life: number
-  maxLife: number
-  delay: number
-}
 
 interface Supernova {
   x: number

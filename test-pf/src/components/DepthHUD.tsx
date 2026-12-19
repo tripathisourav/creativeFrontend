@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react'
 
 interface CosmicLayer {
   id: string;
@@ -15,30 +15,51 @@ const LAYERS: CosmicLayer[] = [
   { id: '05', label: 'VOID', threshold: 0.92, color: '#F5F7FF' },
 ];
 
+/** Layer thresholds as integers 0–100 (used for the <=4pt activation window). */
+const LAYER_STEPS = LAYERS.map((layer) => Math.round(layer.threshold * 100));
+
 export function DepthHUD() {
-  const [progress, setProgress] = useState(0);
+  // Progress is stored as an integer percentage (0–100) so state changes only
+  // when the visible readout changes — scrolling triggers at most 101 renders,
+  // each rAF-coalesced, instead of one render per scroll event.
+  const [pct, setPct] = useState(0);
+  const lastPctRef = useRef(0);
 
   useEffect(() => {
-    const updateScroll = () => {
+    let rafId = 0;
+
+    const readScroll = () => {
+      rafId = 0;
       const scrollTop = window.scrollY;
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const next = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
-      setProgress(next);
+      const nextPct =
+        docHeight > 0 ? Math.round(Math.min(1, Math.max(0, scrollTop / docHeight)) * 100) : 0;
+      if (nextPct !== lastPctRef.current) {
+        lastPctRef.current = nextPct;
+        setPct(nextPct);
+      }
     };
 
-    updateScroll();
-    window.addEventListener('scroll', updateScroll, { passive: true });
-    window.addEventListener('resize', updateScroll, { passive: true });
+    const scheduleRead = () => {
+      if (rafId === 0) rafId = requestAnimationFrame(readScroll);
+    };
+
+    readScroll();
+    window.addEventListener('scroll', scheduleRead, { passive: true });
+    window.addEventListener('resize', scheduleRead, { passive: true });
 
     return () => {
-      window.removeEventListener('scroll', updateScroll);
-      window.removeEventListener('resize', updateScroll);
+      if (rafId !== 0) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleRead);
+      window.removeEventListener('resize', scheduleRead);
     };
   }, []);
 
-  const activeLayer = [...LAYERS]
-    .reverse()
-    .find((layer) => progress >= layer.threshold - 0.04) ?? LAYERS[0];
+  const activeIndex = LAYER_STEPS.reduce(
+    (acc, step, i) => (pct >= step - 4 ? i : acc),
+    0
+  );
+  const activeLayer = LAYERS[activeIndex];
 
   const jumpTo = (threshold: number) => {
     const docHeight = document.documentElement.scrollHeight - window.innerHeight;
@@ -56,15 +77,14 @@ export function DepthHUD() {
       {/* Active layer badge */}
       <div className="flex flex-col items-end gap-0.5 text-right">
         <span
-          className="text-[10px] tracking-[0.26em] text-white/45"
-          style={{ fontFamily: 'var(--font-mono)' }}
+          className="text-[10px] tracking-[0.26em] font-mono-hud"
+          style={{ color: 'var(--hud-ink)' }}
         >
           LAYER {activeLayer.id}
         </span>
         <span
-          className="text-[11px] font-semibold tracking-[0.22em]"
+          className="text-[11px] font-semibold tracking-[0.22em] font-mono-hud"
           style={{
-            fontFamily: 'var(--font-mono)',
             color: activeLayer.color,
             textShadow: `0 0 12px ${activeLayer.color}66`,
           }}
@@ -79,14 +99,15 @@ export function DepthHUD() {
         <div
           className="absolute top-0 w-[2px] rounded-full"
           style={{
-            height: `${Math.max(4, progress * 100)}%`,
+            height: `${Math.max(4, pct)}%`,
             background: 'linear-gradient(180deg, #00D4AA 0%, #7B2FBE 50%, #FF006E 100%)',
             boxShadow: '0 0 12px rgba(0, 212, 170, 0.7)',
           }}
         />
 
         {LAYERS.map((layer) => {
-          const isPassed = progress >= layer.threshold - 0.04;
+          const step = Math.round(layer.threshold * 100);
+          const isPassed = pct >= step - 4;
           const isCurrent = activeLayer.id === layer.id;
           return (
             <button
@@ -114,13 +135,12 @@ export function DepthHUD() {
 
       {/* Percentage readout */}
       <span
-        className="text-[11px] tracking-[0.18em] text-white/60"
-        style={{ fontFamily: 'var(--font-mono)' }}
+        className="text-[11px] tracking-[0.18em] font-mono-hud"
+        style={{ color: 'var(--hud-ink)' }}
       >
-        {String(Math.round(progress * 100)).padStart(3, '0')}%
+        {String(pct).padStart(3, '0')}%
       </span>
     </aside>
   );
 }
 
-export default DepthHUD;

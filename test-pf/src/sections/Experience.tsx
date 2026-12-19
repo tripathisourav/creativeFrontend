@@ -1,51 +1,40 @@
 /* src/sections/Experience.tsx - Dual Celestial Timeline with education strip */
 import { TiltGlowCard } from '@components/TiltGlowCard'
-import type { EducationEntry, ExperienceEntry, Hackathon } from '@data/portfolio'
+import { SectionHeader } from '@components/SectionHeader'
+import { NebulaGlow } from '@components/NebulaGlow'
+import type { EducationEntry, ExperienceEntry, Hackathon, PortfolioData } from '@data/portfolio'
 
-export function Experience({ data }: { data: any }) {
-  const experience: ExperienceEntry[] = data?.experience || []
-  const hackathons: Hackathon[] = data?.hackathons || []
-  const education: EducationEntry[] = data?.education || []
+export function Experience({ data }: { data: PortfolioData }) {
+  const experience: ExperienceEntry[] = data.experience
+  const hackathons: Hackathon[] = data.hackathons
+  const education: EducationEntry[] = data.education
 
   return (
     <section
       id="experience"
-      className="relative py-24 md:py-32 overflow-hidden bg-[#040712]/90 border-y border-white/10"
+      className="relative py-24 md:py-32 overflow-hidden bg-[var(--surface-1)] border-y border-[var(--hairline)]"
     >
       {/* Ambient background glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-1/4 h-[440px] w-[640px] rounded-full blur-[150px] opacity-20"
-        style={{
-          background:
-            'radial-gradient(ellipse at center, rgba(0,212,170,0.32) 0%, rgba(123,47,190,0.22) 60%, transparent 100%)',
-        }}
+      <NebulaGlow
+        className="bottom-0 left-1/4 h-[440px] w-[640px] opacity-20"
+        gradient="radial-gradient(ellipse at center, rgba(0,212,170,0.32) 0%, rgba(123,47,190,0.22) 60%, transparent 100%)"
+        blur={150}
       />
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-12">
         {/* Section header */}
-        <header className="mb-14">
-          <p
-            className="text-[11px] uppercase tracking-[0.28em] text-[#00D4AA] mb-4"
-            style={{ fontFamily: 'var(--font-mono)' }}
-          >
-            Journey
-          </p>
-          <h2
-            data-reveal
-            className="display-font text-3xl md:text-5xl font-bold tracking-tight text-white"
-          >
+        <SectionHeader eyebrow="Journey">
+          <h2 data-reveal className="section-title">
             Experience &amp; <span className="text-cathedral-warm">hackathons</span>
           </h2>
-        </header>
+        </SectionHeader>
 
         {/* Dual timeline */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
           {/* Left rail: work experience */}
           <div>
             <h3
-              className="text-[11px] uppercase tracking-[0.25em] text-[#00D4AA]/80 mb-8"
-              style={{ fontFamily: 'var(--font-mono)' }}
+              className="text-[11px] uppercase tracking-[0.25em] text-[#00D4AA]/80 mb-8 font-mono-hud"
             >
               Work
             </h3>
@@ -68,13 +57,12 @@ export function Experience({ data }: { data: any }) {
                   />
 
                   <span
-                    className="inline-block rounded-full border border-[#00D4AA]/25 bg-[#00D4AA]/[0.06] px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-[#D8D4F2]/80 mb-3"
-                    style={{ fontFamily: 'var(--font-mono)' }}
+                    className="inline-block rounded-full border border-[#00D4AA]/25 bg-[#00D4AA]/[0.06] px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-[var(--ink-soft)] mb-3 font-mono-hud"
                   >
                     {entry.period}
                   </span>
 
-                  <h4 className="display-font text-lg md:text-xl font-bold tracking-tight text-white">
+                  <h4 className="display-font text-lg md:text-xl font-bold tracking-tight text-[var(--ink)]">
                     {entry.role}
                   </h4>
                   <p className="text-sm text-[#00D4AA] mb-4">{entry.company}</p>
@@ -83,7 +71,7 @@ export function Experience({ data }: { data: any }) {
                     {entry.points.map((point) => (
                       <li
                         key={point}
-                        className="flex items-start gap-2.5 text-sm text-white/70"
+                        className="flex items-start gap-2.5 text-sm text-[var(--ink-soft)]"
                       >
                         <span className="w-1.5 h-1.5 rounded-full bg-[#00D4AA]/60 mt-2 flex-shrink-0" />
                         <span className="body-font leading-relaxed">{point}</span>
@@ -98,8 +86,7 @@ export function Experience({ data }: { data: any }) {
           {/* Right rail: hackathons & achievements */}
           <div>
             <h3
-              className="text-[11px] uppercase tracking-[0.25em] text-[#FFD700]/85 mb-8"
-              style={{ fontFamily: 'var(--font-mono)' }}
+              className="text-[11px] uppercase tracking-[0.25em] text-[#FFD700]/85 mb-8 font-mono-hud"
             >
               Hackathons &amp; Wins
             </h3>
@@ -122,17 +109,16 @@ export function Experience({ data }: { data: any }) {
                   />
 
                   <span
-                    className="inline-block rounded-full border border-[#FFD700]/25 bg-[#FFD700]/[0.06] px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-[#F5F7FF]/80 mb-3"
-                    style={{ fontFamily: 'var(--font-mono)' }}
+                    className="inline-block rounded-full border border-[#FFD700]/25 bg-[#FFD700]/[0.06] px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-[var(--ink-soft)] mb-3 font-mono-hud"
                   >
                     {entry.date}
                   </span>
 
-                  <h4 className="display-font text-lg md:text-xl font-bold tracking-tight text-white">
+                  <h4 className="display-font text-lg md:text-xl font-bold tracking-tight text-[var(--ink)]">
                     {entry.name}
                   </h4>
                   <p className="text-sm text-[#FF006E] mb-3">{entry.event}</p>
-                  <p className="body-font text-sm leading-relaxed text-white/70">
+                  <p className="body-font text-sm leading-relaxed text-[var(--ink-soft)]">
                     {entry.detail}
                   </p>
                 </div>
@@ -143,7 +129,7 @@ export function Experience({ data }: { data: any }) {
 
         {/* Education strip */}
         {education.length > 0 && (
-          <div className="mt-16 pt-10 border-t border-white/10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="mt-16 pt-10 border-t border-[var(--hairline)] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {education.map((entry) => (
               <TiltGlowCard
                 key={entry.degree}
@@ -152,16 +138,15 @@ export function Experience({ data }: { data: any }) {
               >
                 <div className="p-6">
                   <p
-                    className="text-[10px] uppercase tracking-[0.22em] text-[#00D4AA] mb-3"
-                    style={{ fontFamily: 'var(--font-mono)' }}
+                    className="text-[10px] uppercase tracking-[0.22em] text-[#00D4AA] mb-3 font-mono-hud"
                   >
                     Education · {entry.period}
                   </p>
-                  <h4 className="display-font text-base font-bold tracking-tight text-white mb-1">
+                  <h4 className="display-font text-base font-bold tracking-tight text-[var(--ink)] mb-1">
                     {entry.degree}
                   </h4>
-                  <p className="text-sm text-[#D8D4F2]/70 mb-3">{entry.institution}</p>
-                  <p className="body-font text-sm leading-relaxed text-white/65">
+                  <p className="text-sm text-[var(--ink-soft)] mb-3">{entry.institution}</p>
+                  <p className="body-font text-sm leading-relaxed text-[var(--ink-soft)]">
                     {entry.detail}
                   </p>
                 </div>
