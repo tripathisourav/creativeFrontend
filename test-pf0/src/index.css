@@ -1,0 +1,335 @@
+/* src/index.css - Design System for Awwwards-Level Personal Portfolio */
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+@import "tailwindcss";
+
+/* ============ COLOR TOKENS ============ */
+
+/* Mood-driven accent. useMood() overwrites these inline on <html> (footer Mood Switch),
+   so every var(--accent) in the site re-tints live. Ember is the default. */
+:root {
+  --accent: #FF4400;
+  --accent-rgb: 255, 68, 0;
+  --accent-hot: #FF9A52;
+}
+
+/* Dark Mode (Hero / Portal / Contact - Reference 3 DNA) */
+:root[data-theme='dark'] {
+  --bg-dark: #0A0A0A;          /* deep obsidian, never flat pure black */
+  --surface-dark: #141414;
+  --ink-dark: #EAE5E1;         /* warm editorial off-white */
+  --muted-dark: #8C8681;
+  --status-green: #22C55E;     /* pulsing availability dot */
+  --hairline: rgba(234, 229, 225, 0.15); /* theme-aware hairline border */
+  --surface-1: #0F0F10;        /* alternating section surface */
+  --surface-2: #141414;        /* deeper alternating section surface */
+}
+
+/* Light Mode (Selected Projects / Archive / Craft - References 1 & 2 DNA) */
+:root[data-theme='light'] {
+  --bg-light: #F1F2EE;         /* warm architectural paper */
+  --surface-light: #E6E7E1;
+  --ink-light: #161616;
+  --muted-light: #5E5F5A;
+  --wireframe-slate: #7C93A0;  /* subtle technical blue-grey */
+  --hairline: rgba(22, 22, 22, 0.15);
+  --surface-1: #EAEBE5;
+  --surface-2: #E2E3DC;
+
+  /* Aliases so EVERY section referencing the core tokens flips cleanly
+     between dark obsidian and light paper when the theme toggles */
+  --bg-dark: #F1F2EE;
+  --ink-dark: #161616;
+  --muted-dark: #5E5F5A;
+}
+
+/* ============ BASE POLARITY (html / body) ============ */
+/* CRITICAL: backgrounds must live on html AND body, scoped to the
+   data-theme attribute on <html>, or the page renders flat white. */
+
+html,
+body {
+  overflow-x: hidden;
+  min-height: 100%;
+}
+
+html[data-theme='dark'],
+html[data-theme='dark'] body {
+  background-color: #0A0A0A;
+  color: #EAE5E1;
+}
+
+html[data-theme='light'],
+html[data-theme='light'] body {
+  background-color: #F1F2EE;
+  color: #161616;
+}
+
+body {
+  transition: background-color 0.5s ease, color 0.5s ease;
+}
+
+/* ============ TEXTURE / FILM GRAIN ============ */
+html[data-theme='dark'] {
+  background-image:
+    radial-gradient(at 50% 0%, rgba(255, 255, 255, 0.03) 0%, transparent 50%),
+    radial-gradient(at 50% 100%, rgba(0, 0, 0, 0.02) 0%, transparent 50%);
+  background-attachment: fixed;
+  background-size: cover;
+}
+
+html[data-theme='light'] {
+  background-image:
+    radial-gradient(at 50% 0%, rgba(255, 255, 255, 0.6) 0%, transparent 50%),
+    radial-gradient(at 50% 100%, rgba(0, 0, 0, 0.02) 0%, transparent 50%);
+  background-attachment: fixed;
+  background-size: cover;
+}
+
+/* Reduced motion fallback */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    background-attachment: scroll;
+  }
+}
+
+/* ============ TYPOGRAPHY ============ */
+
+/* Display font - sharp neo-grotesque */
+.display-font {
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+/* Body sans */
+.body-font {
+  font-family: 'Inter', sans-serif;
+}
+
+/* Technical monospace */
+.monospace-font {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* CRITICAL FIX: Prevent mid-word broken typography */
+.display-word {
+  word-break: keep-all;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+/* Fluid sizing with clamp() */
+.heading-large {
+  font-size: clamp(5rem, 12vw, 10rem);
+  line-height: 1.1;
+}
+
+.heading-medium {
+  font-size: clamp(3rem, 8vw, 5rem);
+  line-height: 1.2;
+}
+
+.heading-small {
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  line-height: 1.3;
+}
+
+/* ============ SCRIM FOR TEXT OVER RENDERS ============ */
+.text-with-scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.4) 50%,
+    rgba(0, 0, 0, 0.6) 100%
+  );
+}
+
+/* ============ CUSTOM SCROLLBAR ============ */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--muted-dark, #8C8681);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--accent, #FF4400);
+}
+
+/* ============ LIGHT MODE SCROLLBAR ============ */
+[data-theme='light'] ::-webkit-scrollbar-thumb {
+  background-color: var(--muted-light);
+}
+
+[data-theme='light'] ::-webkit-scrollbar-thumb:hover {
+  background-color: var(--wireframe-slate);
+}
+
+/* ============ CUSTOM CURSOR (will be overridden by JS) ============ */
+.magnetic-cursor {
+  width: 20px;
+  height: 20px;
+  background: var(--accent, #FF4400);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  mix-blend-mode: difference;
+  transition: width 0.2s ease, height 0.2s ease;
+}
+
+/* Expanded state */
+.magnetic-cursor.expanded {
+  width: 40px;
+  height: 40px;
+}
+
+/* ============ STATEMENT WORD REVEAL ============ */
+.statement-words .reveal-word {
+  opacity: 0.12;
+  transition: opacity 0.6s ease;
+}
+
+.statement-words.is-visible .reveal-word {
+  opacity: 1;
+}
+
+/* ============ TECH MARQUEE ============ */
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 28s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+
+  .statement-words .reveal-word {
+    opacity: 1;
+    transition: none;
+  }
+}
+
+/* ============ FOCUS STATES ============ */
+*:focus-visible {
+  outline: 2px solid var(--accent, #FF4400);
+  outline-offset: 2px;
+}
+
+/* ============ REDUCED MOTION ============ */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ============ PRINT STYLE OVERRIDES ============ */
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}
+
+
+/* =====================================================================
+   UPGRADE LAYER - hero, cursor, posters, timeline, mood remap
+   ===================================================================== */
+
+/* ---- Custom cursor: hide the native pointer only while the custom one is live ---- */
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: none !important;
+}
+
+/* ---- Hero scroll cue: two faint echoes breathing outward ---- */
+@keyframes echo-out-left {
+  0%   { transform: translateX(0);     opacity: 0; }
+  30%  { opacity: 0.38; }
+  100% { transform: translateX(-30px); opacity: 0; }
+}
+@keyframes echo-out-right {
+  0%   { transform: translateX(0);    opacity: 0; }
+  30%  { opacity: 0.38; }
+  100% { transform: translateX(30px); opacity: 0; }
+}
+.scroll-echo {
+  -webkit-text-stroke: 0.6px currentColor;
+  color: transparent;
+}
+.scroll-echo-l { animation: echo-out-left 3.2s ease-out infinite; }
+.scroll-echo-r { animation: echo-out-right 3.2s ease-out infinite; }
+
+/* ---- Project posters: fade in once painted, then RGB fringe + inset parallax ---- */
+@keyframes poster-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.poster-in { animation: poster-in 0.8s ease both; }
+
+/* Hidden (not even rasterised) until the card is hovered or focused */
+[data-project-card] .fringe {
+  opacity: 0;
+  visibility: hidden;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.3s ease-out, visibility 0s linear 0.35s;
+}
+[data-project-card]:hover .fringe,
+[data-project-card]:focus-visible .fringe {
+  opacity: 0.6;
+  visibility: visible;
+  transition: opacity 0.35s ease, transform 0.3s ease-out, visibility 0s;
+  will-change: transform, opacity;
+}
+[data-project-card] .fringe-r {
+  transform: translate3d(calc(var(--mx, 0) * 16px), calc(var(--my, 0) * 9px), 0);
+}
+[data-project-card] .fringe-b {
+  transform: translate3d(calc(var(--mx, 0) * -16px), calc(var(--my, 0) * -9px), 0);
+}
+[data-project-card] .inset-follow {
+  transform: translate3d(calc(var(--mx, 0) * -20px), calc(var(--my, 0) * -12px), 0);
+  transition: transform 0.35s ease-out, border-color 0.5s ease;
+}
+
+/* ---- Timeline dots: dim until the scroll head reaches them ---- */
+.tl-dot {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease, box-shadow 0.5s ease;
+}
+.tl-dot.is-pending {
+  transform: scale(0.55);
+  opacity: 0.3;
+  box-shadow: none;
+}
+
+/* ---- Mood remap for sections that still carry the literal #FF4400 utility classes
+        (About / Skills / Statement). Unlayered rules beat Tailwind's layered utilities. ---- */
+[class~="text-[#FF4400]"]                { color: var(--accent); }
+[class~="hover:text-[#FF4400]"]:hover    { color: var(--accent); }
+[class~="bg-[#FF4400]/60"]               { background-color: rgba(var(--accent-rgb), 0.6); }
+[class~="hover:border-[#FF4400]/40"]:hover { border-color: rgba(var(--accent-rgb), 0.4); }
+[class~="hover:border-[#FF4400]/70"]:hover { border-color: rgba(var(--accent-rgb), 0.7); }
