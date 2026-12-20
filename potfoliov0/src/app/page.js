@@ -1,17 +1,13 @@
-"use client";
-
-import InfiniteCarousel from "@/components/InfiniteCarousel";
-import TextReveal from "@/components/TextReveal";
+import HomeMeta from "@/components/sections/home/HomeMeta";
+import InfiniteCarousel from "@/components/sections/home/InfiniteCarousel";
 import { projects } from "@/data/projects";
-import { useRef } from "react";
-
 
 export default function Home() {
-  
-
   return (
-    <main className="h-screen flex items-start w-full">
+    <main id="main" className="relative h-svh w-full overflow-hidden">
+      <h1 className="sr-only">Sourabh Tripathi — selected work</h1>
       <InfiniteCarousel projects={projects} />
+      <HomeMeta count={projects.length} />
     </main>
   );
 }
