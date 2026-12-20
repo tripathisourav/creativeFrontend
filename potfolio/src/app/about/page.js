@@ -1,11 +1,11 @@
-import TextReveal from "@/components/TextReveal";
+import AboutSection from "@/components/sections/about/AboutSection";
+import { site } from "@/data/navigation";
 
-export default function Page() {
-  return (
-    <div>
-      <TextReveal splitBy='chars'>
-        <h1 className="text-[5rem]">About Section</h1>
-      </TextReveal>
-    </div>
-  );
+export const metadata = {
+  title: "About",
+  description: `About ${site.name}, a fashion and visual designer working across film, photography and motion.`,
+};
+
+export default function AboutPage() {
+  return <AboutSection />;
 }

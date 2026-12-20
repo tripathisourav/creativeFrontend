@@ -1,0 +1,976 @@
+===== ./eslint.config.mjs =====
+import { defineConfig, globalIgnores } from "eslint/config";
+import nextVitals from "eslint-config-next/core-web-vitals";
+
+const eslintConfig = defineConfig([
+  ...nextVitals,
+  // Override default ignores of eslint-config-next.
+  globalIgnores([
+    // Default ignores of eslint-config-next:
+    ".next/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+  ]),
+]);
+
+export default eslintConfig;
+
+
+===== ./jsconfig.json =====
+{
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  }
+}
+
+===== ./next.config.mjs =====
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  /* config options here */
+  cacheComponents: true,
+  partialPrefetching: true,
+  turbopack: {
+    rules: {
+      "*.css": {
+        loaders: ["@tailwindcss/turbopack"],
+        as: "*.css",
+      },
+    },
+  },
+};
+
+export default nextConfig;
+
+
+===== ./package.json =====
+{
+  "name": "potfolio",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "@gsap/react": "^2.1.2",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.31",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "tailwindcss": "4.3.3"
+  }
+}
+
+
+===== ./src/app/about/page.js =====
+import TextReveal from "@/components/TextReveal";
+
+export default function Page() {
+  return (
+    <div>
+      <TextReveal splitBy='chars'>
+        <h1 className="text-[5rem]">About Section</h1>
+      </TextReveal>
+    </div>
+  );
+}
+
+===== ./src/app/globals.css =====
+@import "tailwindcss";
+
+:root {
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
+}
+
+h1,
+span,
+h3 {
+  font-family: var(--font-mono);
+}
+
+h2,
+p,
+h4 {
+  font-family: var(--font-sans);
+}
+
+===== ./src/app/layout.js =====
+import Navbar from "@/components/Navbar";
+import "./globals.css";
+import SmoothScroller from "@/components/SmoothScroller";
+
+import { Inter, JetBrains_Mono } from "next/font/google";
+
+export const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+export const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains-mono",
+  display: "swap",
+});
+
+export const metadata = {
+  title: "Portfolio",
+  description: "Sorv Portfolio",
+};
+
+export default function RootLayout({ children }) {
+  return (
+    <html
+      lang="en"
+      className={`${inter.variable} ${jetbrainsMono.variable}  h-full antialiased`}
+    >
+      <body className="min-h-full flex flex-col">
+        <Navbar />
+        <SmoothScroller>{children}</SmoothScroller>
+      </body>
+    </html>
+  );
+}
+
+===== ./src/app/page.js =====
+"use client";
+
+import InfiniteCarousel from "@/components/InfiniteCarousel";
+import TextReveal from "@/components/TextReveal";
+import { projects } from "@/data/projects";
+import { useRef } from "react";
+
+
+export default function Home() {
+  
+
+  return (
+    <main className="h-screen flex items-start w-full">
+      <InfiniteCarousel projects={projects} />
+    </main>
+  );
+}
+
+===== ./src/app/projects/[slug]/page.js =====
+import ProjectPage from "@/components/ProjectPage";
+import { projects } from "@/data/projects";
+
+export default async function Page({ params }) {
+  const { slug } = await params;
+
+  const index = projects.findIndex((p) => p.slug === slug);
+  const project = projects[index];
+  const nextProject = projects[(index + 1) % projects.length];
+
+  return (
+    <>
+      <ProjectPage project={project} nextProject={nextProject} />
+    </>
+  );
+}
+
+===== ./src/components/CarouselCard.jsx =====
+import gsap from "@/libs/gsap";
+import TextReveal from "./TextReveal";
+import { useRef } from "react";
+import useViewTransition from "@/hooks/useViewTransition";
+
+const CARD_W = 400;
+const CARD_H = 520;
+const SCALE = 1.35;
+
+const CarouselCard = ({ project, onHoverStart, onHoverEnd }) => {
+  const cardRef = useRef(null);
+  const imgRef = useRef(null);
+
+  const numberRef = useRef(null);
+  const titleRef = useRef(null);
+
+  const onEnter = () => {
+    onHoverStart?.();
+
+    gsap.to(cardRef.current, {
+      width: CARD_W * SCALE,
+      height: CARD_H * SCALE,
+      duration: 0.4,
+      ease: "power3.out",
+    });
+
+    gsap.to(imgRef.current, {
+      scale: 1,
+      duration: 0.42,
+      ease: "power3.out",
+    });
+
+    numberRef.current?.play();
+    titleRef.current?.play();
+  };
+
+  const onLeave = () => {
+    onHoverEnd?.();
+
+    gsap.to(cardRef.current, {
+      width: CARD_W,
+      height: CARD_H,
+      duration: 0.17,
+      ease: "power3.out",
+    });
+
+    gsap.to(imgRef.current, {
+      scale: 1.6,
+      duration: 0.19,
+      ease: "power3.out",
+    });
+
+    numberRef.current?.reverse();
+    titleRef.current?.reverse();
+  };
+
+  const { navigateTo } = useViewTransition();
+
+  const handleClick = () => {
+    navigateTo(`/projects/${project.slug}`);
+  };
+
+  return (
+    <div
+      ref={cardRef}
+      onClick={handleClick}
+      onMouseEnter={onEnter}
+      onMouseLeave={onLeave}
+      style={{
+        width: CARD_W,
+        height: CARD_H,
+        flexShrink: 0,
+        overflow: "visible",
+        cursor: "pointer",
+      }}
+      className="relative bg-red-300"
+    >
+      {/* Title Panel */}
+
+      <div
+        style={{ bottom: "calc(100% + 1.5rem)" }}
+        className="titlePanel absolute left-0 pointer-events-none flex flex-col gap-[0.8rem]"
+      >
+        <TextReveal
+          ref={numberRef}
+          duration="0.25"
+          trigger="manual"
+          splitBy="chars"
+        >
+          <h3 className="text-[1.2rem] text-[#010101]">{project.number}</h3>
+        </TextReveal>
+        <TextReveal
+          ref={titleRef}
+          duration="0.25"
+          trigger="manual"
+          splitBy="words"
+        >
+          <h3 className="text-[1.2rem] text-[#010101]">{project.title}</h3>
+        </TextReveal>
+      </div>
+
+      <div className="imageDiv absolute h-full w-full overflow-hidden ">
+        <img
+          style={{ transformOrigin: "center center", userSelect: "none" }}
+          className="h-full scale-[1.6] w-full  object-cover "
+          ref={imgRef}
+          src={project.coverImage}
+          alt={project.title}
+        />
+      </div>
+    </div>
+  );
+};
+
+export default CarouselCard;
+
+===== ./src/components/InfiniteCarousel.jsx =====
+import { useEffect, useRef } from "react";
+import CarouselCard from "./CarouselCard";
+import gsap from "@/libs/gsap";
+
+const CARD_W = 400;
+const CARD_H = 520;
+const SCALE = 1.35;
+const CARD_GAP = 27;
+
+const DURATION = 25;
+
+const TRACK_H = CARD_H * SCALE;
+
+const InfiniteCarousel = ({ projects }) => {
+  const trackRef = useRef(null);
+  const tweenRef = useRef(null);
+
+  useEffect(() => {
+    const singleWidth = projects.length * (CARD_W + CARD_GAP);
+
+    tweenRef.current = gsap.to(trackRef.current, {
+      x: -singleWidth,
+      ease: "none",
+      duration: DURATION,
+      repeat: -1,
+    });
+
+    return () => tweenRef.current?.kill();
+  }, [projects]);
+
+  const doubled = [...projects, ...projects];
+
+  return (
+    <div
+      style={{
+        padding: `${TRACK_H * 0.5}px 0 24px`,
+      }}
+      className="overflow-hidden"
+    >
+      <div
+        ref={trackRef}
+        style={{
+          gap: `${CARD_GAP}px`,
+          width: "max-content",
+          height: `${TRACK_H}px`,
+        }}
+        className="track flex items-center "
+      >
+        {doubled.map((project, i) => (
+          <CarouselCard
+            key={i}
+            project={project}
+            onHoverStart={() => tweenRef.current?.pause()}
+            onHoverEnd={() => tweenRef.current?.play()}
+          />
+        ))}
+      </div>
+    </div>
+  );
+};
+
+export default InfiniteCarousel;
+
+===== ./src/components/Navbar.jsx =====
+import TextReveal from "./TextReveal";
+
+const Navbar = () => {
+  return (
+    <div className="fixed z-[30] px-[3rem] top-0 left-0 h-[6vh] flex items-center justify-between w-full ">
+      <div className="leftNameSide ">
+        <TextReveal>
+          <h3 className="text-[1.2rem]">SWARAJ SINGH</h3>
+        </TextReveal>
+      </div>
+      <div className="rightLinkSide flex gap-[1.6rem] ">
+        <TextReveal>
+          <h3 className="text-[1.1rem]">Home</h3>
+        </TextReveal>
+        <TextReveal>
+          <h3 className="text-[1.1rem]">About</h3>
+        </TextReveal>
+        <TextReveal>
+          <h3 className="text-[1.1rem]">Contact</h3>
+        </TextReveal>
+      </div>
+    </div>
+  );
+};
+
+export default Navbar;
+
+===== ./src/components/ProjectPage.jsx =====
+"use client";
+import { useRef } from "react";
+import TextReveal from "./TextReveal";
+import gsap, { ScrollTrigger, useGSAP } from "@/libs/gsap";
+import useViewTransition from "@/hooks/useViewTransition";
+
+const ProjectPage = ({ project, nextProject }) => {
+  const containerRef = useRef(null);
+  const imageRef = useRef(null);
+
+  useGSAP(
+    () => {
+      const sections = gsap.utils.toArray("section");
+
+      gsap.to(imageRef.current, {
+        clipPath: "inset(0 0 0% 0)",
+        scale: 1,
+        duration: 1.6,
+        ease: "expo.out",
+        delay: 0.7,
+      });
+
+      sections.forEach((section, idx) => {
+        const container = section.children[0];
+
+        gsap.to(container, {
+          rotate: 0,
+          ease: "none",
+          scrollTrigger: {
+            trigger: section,
+            start: "top bottom",
+            end: "top 20%",
+            scrub: true,
+          },
+        });
+
+        if (idx === sections.length - 1) return;
+
+        ScrollTrigger.create({
+          trigger: section,
+          start: "bottom bottom",
+          end: "bottom top",
+          pin: true,
+          pinSpacing: false,
+        });
+      });
+    },
+    { scope: containerRef },
+  );
+
+  const { navigateTo } = useViewTransition();
+
+  const handleClick = () => {
+    navigateTo(`/projects/${nextProject.slug}`);
+  };
+
+  return (
+    <>
+      <main ref={containerRef}>
+        <section className="h-screen  w-full  ">
+          <div className="sectionContainer  h-full w-full flex pt-[7rem] pb-[4rem] px-[3rem] ">
+            <div className="firstSegment h-full w-[10%] ">
+              <TextReveal>
+                <h3 className="text-[2rem]">{project.number}</h3>
+              </TextReveal>
+            </div>
+            <div className="secondSegment h-[85%] w-[30%] ">
+              <div className="imageDiv overflow-hidden h-full w-full ">
+                <img
+                  ref={imageRef}
+                  style={{
+                    clipPath: "inset(0 0 100% 0)",
+                  }}
+                  className="h-full scale-[1.7] w-full object-cover"
+                  src={project.coverImage}
+                  alt=""
+                />
+              </div>
+            </div>
+            <div className="thirdSegment pl-[8rem] h-[85%] w-[60%] flex flex-col justify-end ">
+              <div className="heading">
+                <TextReveal delay="0.8" ease="power4.out" splitBy="chars">
+                  <h1 className="text-[5rem] leading-[1.1] ">
+                    {project.title}
+                  </h1>
+                </TextReveal>
+              </div>
+              <div className="subHeading flex gap-[3rem]">
+                <TextReveal delay="0.85" splitBy="words">
+                  <h1 className="text-[2rem]">{project.subtitle}</h1>
+                </TextReveal>
+                <TextReveal delay="0.85" splitBy="chars">
+                  <h1 className="text-[2rem]">{project.year}</h1>
+                </TextReveal>
+              </div>
+              <div className="description mt-[2rem] w-[70%] text-balance">
+                <TextReveal delay="0.85" splitBy="lines">
+                  <p className="text-[1.5rem] leading-[1.2] ">
+                    {project.description}
+                  </p>
+                </TextReveal>
+              </div>
+            </div>
+          </div>
+        </section>
+        {project.gallery.map((elem, idx) => {
+          return (
+            <section key={idx} className="h-screen w-full">
+              <div
+                style={{ transformOrigin: "bottom left" }}
+                className="sectionContainer rotate-[30deg] h-full w-full "
+              >
+                <img className="h-full w-full object-cover" src={elem} alt="" />
+              </div>
+            </section>
+          );
+        })}
+
+        <footer className="h-screen flex items-center justify-center w-full">
+          <h1>Next Project</h1>
+          <h1 onClick={handleClick}>{nextProject.title}</h1>
+        </footer>
+      </main>
+    </>
+  );
+};
+
+export default ProjectPage;
+
+===== ./src/components/SmoothScroller.jsx =====
+"use client";
+import useLenis from "@/hooks/useLenis";
+
+const SmoothScroller = ({ children }) => {
+  useLenis();
+  return <>{children}</>;
+};
+
+export default SmoothScroller;
+
+===== ./src/components/TextReveal.jsx =====
+"use client";
+
+import gsap, { ScrollTrigger, SplitText, useGSAP } from "@/libs/gsap";
+import { forwardRef, useImperativeHandle, useRef } from "react";
+
+const TextReveal = forwardRef(
+  (
+    {
+      children,
+      className = "",
+      trigger = "mount",
+      scrollStart = "top 75%",
+      splitBy = "lines",
+      duration = 0.67,
+      stagger = 0.085,
+      delay = 0,
+      ease = "power3.out",
+    },
+    ref,
+  ) => {
+    const wrapperRef = useRef(null);
+    const splitRef = useRef(null);
+    const tlRef = useRef(null);
+
+    useImperativeHandle(ref, () => ({
+      play: () => tlRef.current?.play(),
+      reverse: () => tlRef.current?.reverse(),
+      reset: () => tlRef.current?.pause(0),
+    }));
+
+    useGSAP(
+      () => {
+        splitRef.current = new SplitText(wrapperRef.current, {
+          type: splitBy,
+          lineThreshold: 0.3,
+        });
+
+        const elements = splitRef.current[splitBy];
+
+        gsap.set(elements, {
+          yPercent: 110,
+        });
+
+        tlRef.current = gsap.timeline({
+          paused: true,
+          defaults: { delay },
+        });
+
+        tlRef.current.to(elements, {
+          yPercent: 0,
+          opacity: 1,
+          duration,
+          ease,
+          stagger: {
+            each: stagger,
+            from: "start",
+          },
+        });
+
+        if (trigger === "mount") {
+          tlRef.current.play();
+        }
+
+        if (trigger === "scroll") {
+          ScrollTrigger.create({
+            trigger: wrapperRef.current,
+            start: scrollStart,
+            once: true,
+            onEnter: () => tlRef.current?.play(),
+          });
+        }
+
+        return () => {
+          tlRef.current?.kill();
+          splitRef.current?.revert();
+        };
+      },
+      {
+        scope: wrapperRef,
+        dependencies: [splitBy, trigger, stagger, duration],
+      },
+    );
+
+    return (
+      <div ref={wrapperRef} className={`overflow-hidden ${className}`}>
+        {children}
+      </div>
+    );
+  },
+);
+
+export default TextReveal;
+
+===== ./src/data/projects.js =====
+export const projects = [
+  {
+    id: 1,
+    slug: "archive-ff24",
+    number: "01",
+    title: "Archive FF24",
+    subtitle: "Explore the Collection",
+    category: "Fashion Film",
+    year: "2024",
+    role: "Direction, Art Direction",
+    description:
+      "A cinematic exploration of form and void. The FF24 archive collection pushes boundaries between sculpture and garment, documenting the tension between the body and space that surrounds it.",
+    longDescription:
+      "Shot across three continents over six months, FF24 represents a turning point in how we document fashion. Each frame was considered as a still life, each sequence as a meditation on movement. The collection itself blurs the line between wearable art and architectural intervention.",
+    coverImage:
+      "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80",
+    heroImage:
+      "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1600&q=90",
+    gallery: [
+      "https://images.unsplash.com/photo-1509631179647-0177331693ae?w=800&q=80",
+      "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=800&q=80",
+      "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=800&q=80",
+      "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=800&q=80",
+    ],
+    tags: ["Editorial", "Archive", "Film"],
+  },
+  {
+    id: 2,
+    slug: "solitude-studies",
+    number: "02",
+    title: "Solitude Studies",
+    subtitle: "Desert Sessions",
+    category: "Photography",
+    year: "2024",
+    role: "Photography, Creative Direction",
+    description:
+      "A series of solitary figures against vast desert landscapes. Isolation rendered as beauty — the human form dwarfed by infinite sand and sky.",
+    longDescription:
+      "Solitude Studies emerged from a personal journey through the Sahara. The work asks what happens to identity when stripped of all social context. These images are studies in presence — the figure exists not as subject but as witness to an overwhelming environment.",
+    coverImage:
+      "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800&q=80",
+    heroImage:
+      "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=1600&q=90",
+    gallery: [
+      "https://images.unsplash.com/photo-1482938289607-e9573fc25ebb?w=800&q=80",
+      "https://images.unsplash.com/photo-1509316785289-025f5b846b35?w=800&q=80",
+      "https://images.unsplash.com/photo-1504701954957-2010ec3bcec1?w=800&q=80",
+      "https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?w=800&q=80",
+    ],
+    tags: ["Desert", "Solitude", "Landscape"],
+  },
+  {
+    id: 3,
+    slug: "white-noise",
+    number: "03",
+    title: "White Noise",
+    subtitle: "Conceptual Series",
+    category: "Mixed Media",
+    year: "2023",
+    role: "Creative Direction, Styling",
+    description:
+      "All-white garments dissolving into white environments. A study in near-invisibility, in the thresholds of perception and presence.",
+    longDescription:
+      "White Noise investigates the paradox of disappearance. By placing white-clad figures against white architectural backdrops, the work creates images that demand sustained attention. The viewer must look harder, longer — discovering subtle gradations of light and texture that make each figure emerge.",
+    coverImage:
+      "https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=800&q=80",
+    heroImage:
+      "https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=1600&q=90",
+    gallery: [
+      "https://images.unsplash.com/photo-1509631179647-0177331693ae?w=800&q=80",
+      "https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=800&q=80",
+      "https://images.unsplash.com/photo-1434389677669-e08b4cac3105?w=800&q=80",
+      "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=800&q=80",
+    ],
+    tags: ["White", "Concept", "Architecture"],
+  },
+  {
+    id: 4,
+    slug: "silhouette-riders",
+    number: "04",
+    title: "Silhouette Riders",
+    subtitle: "Motion & Form",
+    category: "Film",
+    year: "2023",
+    role: "Direction, Cinematography",
+    description:
+      "Motorcycles and horses. Speed and stillness. A visual essay on movement captured in the moment before it vanishes.",
+    longDescription:
+      "Silhouette Riders was shot at dusk, using only available light. The decision to work in silhouette was not aesthetic but philosophical — by removing identity, we reveal archetype. The rider and the ridden become one unified form moving through a dissolving world.",
+    coverImage:
+      "https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=800&q=80",
+    heroImage:
+      "https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=1600&q=90",
+    gallery: [
+      "https://images.unsplash.com/photo-1558981359-219d6364c9c8?w=800&q=80",
+      "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?w=800&q=80",
+      "https://images.unsplash.com/photo-1568772585407-9f7bab9ec6c5?w=800&q=80",
+      "https://images.unsplash.com/photo-1541473945168-8e60b98d7bec?w=800&q=80",
+    ],
+    tags: ["Motion", "Silhouette", "Dusk"],
+  },
+  {
+    id: 5,
+    slug: "void-walkers",
+    number: "05",
+    title: "Void Walkers",
+    subtitle: "Dark Spaces",
+    category: "Photography",
+    year: "2023",
+    role: "Photography",
+    description:
+      "Figures emerging from absolute darkness. The moment of becoming visible — caught between non-existence and presence.",
+    longDescription:
+      "Shot in a lightless studio with a single pinpoint light source, Void Walkers explores the phenomenology of appearance. Each subject was instructed to move slowly into the light, and the camera captured the precise instant of emergence. The result is a series of images that feel simultaneously prehistoric and futuristic.",
+    coverImage:
+      "https://images.unsplash.com/photo-1516912481808-3406841bd33c?w=800&q=80",
+    heroImage:
+      "https://images.unsplash.com/photo-1516912481808-3406841bd33c?w=1600&q=90",
+    gallery: [
+      "https://images.unsplash.com/photo-1537944434965-cf4679d1a598?w=800&q=80",
+      "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=800&q=80",
+      "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=800&q=80",
+      "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=800&q=80",
+    ],
+    tags: ["Dark", "Studio", "Emergence"],
+  },
+  {
+    id: 6,
+    slug: "golden-hour",
+    number: "06",
+    title: "Golden Hour",
+    subtitle: "Light Studies",
+    category: "Editorial",
+    year: "2022",
+    role: "Photography, Styling",
+    description:
+      "A celebration of transience — that brief window when the world turns amber. Editorial fashion captured in the most unforgiving and generous light.",
+    longDescription:
+      "The golden hour lasts approximately eleven minutes. Golden Hour the project was shot across fourteen consecutive evenings, waiting for that precise quality of light. The garments were chosen specifically to interact with warm-spectrum light, their textures and silhouettes revealed only in these final moments before dark.",
+    coverImage:
+      "https://images.unsplash.com/photo-1509631179647-0177331693ae?w=800&q=80",
+    heroImage:
+      "https://images.unsplash.com/photo-1509631179647-0177331693ae?w=1600&q=90",
+    gallery: [
+      "https://images.unsplash.com/photo-1485968579580-b6d095142e6e?w=800&q=80",
+      "https://images.unsplash.com/photo-1525507119028-ed4c629a60a3?w=800&q=80",
+      "https://images.unsplash.com/photo-1509049411209-5ede3ecb3e24?w=800&q=80",
+      "https://images.unsplash.com/photo-1546961342-ea5f62d5a27b?w=800&q=80",
+    ],
+    tags: ["Light", "Golden Hour", "Editorial"],
+  },
+  {
+    id: 7,
+    slug: "concrete-bloom",
+    number: "07",
+    title: "Concrete Bloom",
+    subtitle: "Urban Nature",
+    category: "Photography",
+    year: "2022",
+    role: "Photography, Art Direction",
+    description:
+      "Fashion in brutalist architecture. Softness against hardness. The organic against the imposed. A dialogue between the made and the grown.",
+    longDescription:
+      "Concrete Bloom was shot in five cities across Eastern Europe, all sharing a common architectural heritage of Soviet-era brutalism. Against these overwhelming geometric structures, the garments — mostly fluid, mostly botanical in their reference — create a conversation about what endures and what blooms despite constraint.",
+    coverImage:
+      "https://images.unsplash.com/photo-1445205170230-053b83016050?w=800&q=80",
+    heroImage:
+      "https://images.unsplash.com/photo-1445205170230-053b83016050?w=1600&q=90",
+    gallery: [
+      "https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=800&q=80",
+      "https://images.unsplash.com/photo-1485462537746-965f33f4f31e?w=800&q=80",
+      "https://images.unsplash.com/photo-1509631179647-0177331693ae?w=800&q=80",
+      "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=800&q=80",
+    ],
+    tags: ["Urban", "Brutalism", "Nature"],
+  },
+  {
+    id: 8,
+    slug: "the-archive",
+    number: "08",
+    title: "The Archive",
+    subtitle: "2019–2024",
+    category: "Collection",
+    year: "2024",
+    role: "Curation, Direction",
+    description:
+      "Five years of work, curated into a single retrospective. The evolution of a visual language — documented, ordered, presented.",
+    longDescription:
+      "The Archive is both an ending and a beginning. Drawing from five years of unpublished and published work, this retrospective traces the development of a studio practice from its tentative early explorations to its current confident voice. Presented chronologically, the work reveals patterns and obsessions that were invisible in the moment of creation.",
+    coverImage:
+      "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=800&q=80",
+    heroImage:
+      "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1600&q=90",
+    gallery: [
+      "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80",
+      "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800&q=80",
+      "https://images.unsplash.com/photo-1558769132-cb1aea458c5e?w=800&q=80",
+      "https://images.unsplash.com/photo-1558981806-ec527fa84c39?w=800&q=80",
+    ],
+    tags: ["Archive", "Retrospective", "Collection"],
+  },
+];
+
+===== ./src/hooks/useLenis.js =====
+"use client";
+
+import { useEffect } from "react";
+import Lenis from "lenis";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
+
+export default function useLenis() {
+  useEffect(() => {
+    const lenis = new Lenis({
+      duration: 1.2,
+      smoothWheel: true,
+      wheelMultiplier: 1,
+      touchMultiplier: 2,
+      infinite: false,
+    });
+
+    // Update ScrollTrigger on every Lenis scroll
+    lenis.on("scroll", ScrollTrigger.update);
+
+    // Use GSAP ticker instead of requestAnimationFrame
+    gsap.ticker.add((time) => {
+      lenis.raf(time * 1000);
+    });
+
+    // Prevent lag from GSAP ticker smoothing
+    gsap.ticker.lagSmoothing(0);
+
+    // Refresh ScrollTrigger after setup
+    ScrollTrigger.refresh();
+
+    return () => {
+      gsap.ticker.remove((time) => {
+        lenis.raf(time * 1000);
+      });
+
+      lenis.destroy();
+      ScrollTrigger.killAll();
+    };
+  }, []);
+}
+
+===== ./src/hooks/useViewTransition.js =====
+"use client";
+import gsap from "@/libs/gsap";
+import { useRouter } from "next/navigation";
+import { useCallback } from "react";
+
+const STRIP_COUNT = 12;
+
+const createStrips = () => {
+  const overlay = document.createElement("div");
+  overlay.id = "page-transition-overlay";
+  overlay.style.cssText = `
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        pointer-events: none;
+        display: flex;
+    `;
+
+  for (let i = 0; i < STRIP_COUNT; i++) {
+    const strip = document.createElement("div");
+    strip.style.cssText = `
+        
+        flex: 1;
+        height: 100%;
+        background-color: #010101;
+        transform: scaleY(0);
+        transform-origin: bottom;
+        `;
+
+    overlay.appendChild(strip);
+  }
+
+  document.body.appendChild(overlay);
+
+  return overlay;
+};
+
+const removeOverlay = () => {
+  if (typeof document === "undefined") return;
+  const el = document.getElementById("page-transition-overlay");
+  if (el) el.remove();
+};
+
+const useViewTransition = () => {
+  removeOverlay();
+
+  const router = useRouter();
+
+  const navigateTo = useCallback(
+    (href) => {
+      const overlay = createStrips();
+
+      const strips = Array.from(overlay.children);
+
+      gsap.to(strips, {
+        scaleY: 1,
+        duration: 0.58,
+        ease: "power3.inOut",
+        stagger: {
+          each: 0.06,
+          from: "edges",
+        },
+        onComplete: () => {
+          router.push(href);
+
+          gsap.to(strips, {
+            scaleY: 0,
+            duration: 0.7,
+            ease: "power3.inOut",
+            delay: 0.12,
+            stagger: {
+              each: 0.06,
+              from: "edges",
+            },
+            transformOrigin: "top",
+            onComplete: removeOverlay,
+          });
+        },
+      });
+    },
+    [router],
+  );
+
+  return { navigateTo };
+};
+
+export default useViewTransition;
+
+===== ./src/libs/gsap.js =====
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
+
+gsap.registerPlugin(ScrollTrigger, SplitText);
+
+export { ScrollTrigger, SplitText, useGSAP };
+export default gsap;
+
